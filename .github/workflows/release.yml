@@ -1,0 +1,82 @@
+name: Create release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: gradle
+
+      - name: Decode signing keystore and configure Gradle
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PATH: ${{ secrets.KEYSTORE_PATH }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          for name in KEYSTORE_BASE64 KEYSTORE_PATH KEYSTORE_PASSWORD KEY_ALIAS KEY_PASSWORD; do
+            if [ -z "${!name}" ]; then
+              echo "Required GitHub secret is missing: $name" >&2
+              exit 1
+            fi
+          done
+
+          mkdir -p "$(dirname "$KEYSTORE_PATH")"
+          printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE_PATH"
+          python3 - <<'PY'
+          import os
+
+          def escape(value):
+              escaped = []
+              for index, character in enumerate(value):
+                  if character == "\\":
+                      escaped.append("\\\\")
+                  elif character == "\t":
+                      escaped.append("\\t")
+                  elif character == "\n":
+                      escaped.append("\\n")
+                  elif character == "\r":
+                      escaped.append("\\r")
+                  elif character == "\f":
+                      escaped.append("\\f")
+                  elif index == 0 and character in " #!":
+                      escaped.append("\\" + character)
+                  else:
+                      escaped.append(character)
+              return "".join(escaped)
+
+          names = ("KEYSTORE_PATH", "KEYSTORE_PASSWORD", "KEY_ALIAS", "KEY_PASSWORD")
+          with open("local.properties", "w", encoding="utf-8") as properties:
+              for name in names:
+                  properties.write(f"{name}={escape(os.environ[name])}\n")
+          PY
+
+      - name: Build signed APK and app bundle
+        run: ./gradlew --no-daemon clean assembleRelease bundleRelease
+
+      - name: Publish GitHub release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" \
+            app/build/outputs/apk/release/app-release.apk \
+            app/build/outputs/bundle/release/app-release.aab \
+            --title "$GITHUB_REF_NAME" \
+            --generate-notes

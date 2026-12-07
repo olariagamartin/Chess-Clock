@@ -5,6 +5,17 @@ plugins {
     id 'kotlin-kapt'
 }
 
+def signingProperties = new Properties()
+def signingPropertiesFile = rootProject.file('local.properties')
+if (signingPropertiesFile.exists()) {
+    signingPropertiesFile.withReader('UTF-8') { signingProperties.load(it) }
+}
+
+def signingPropertyNames = ['KEYSTORE_PATH', 'KEYSTORE_PASSWORD', 'KEY_ALIAS', 'KEY_PASSWORD']
+def hasReleaseSigningProperties = signingPropertyNames.every {
+    signingProperties.getProperty(it)
+}
+
 android {
 
     namespace "com.themarto.chessclock"
@@ -20,10 +31,23 @@ android {
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    signingConfigs {
+        release {
+            if (hasReleaseSigningProperties) {
+                storeFile rootProject.file(signingProperties.getProperty('KEYSTORE_PATH'))
+                storePassword signingProperties.getProperty('KEYSTORE_PASSWORD')
+                keyAlias signingProperties.getProperty('KEY_ALIAS')
+                keyPassword signingProperties.getProperty('KEY_PASSWORD')
+            }
+        }
+    }
     buildTypes {
         release {
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            if (hasReleaseSigningProperties) {
+                signingConfig signingConfigs.release
+            }
         }
     }
     compileOptions {
@@ -35,6 +59,18 @@ android {
     }
     buildFeatures {
         viewBinding = true
+    }
+}
+
+tasks.configureEach {
+    if (name == 'packageRelease' || name == 'packageReleaseBundle' || name == 'bundleRelease') {
+        doFirst {
+            if (!hasReleaseSigningProperties) {
+                throw new GradleException(
+                    "Release signing requires KEYSTORE_PATH, KEYSTORE_PASSWORD, KEY_ALIAS, and KEY_PASSWORD in local.properties."
+                )
+            }
+        }
     }
 }
 
