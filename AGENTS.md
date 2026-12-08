@@ -32,9 +32,17 @@ Clock durations and increments are stored as milliseconds. Room currently uses d
 
 The project uses the Gradle wrapper (Gradle 8.9), Android Gradle Plugin 8.7.3, Kotlin 1.9.24, and Java 17 in CI. On Windows, use the checked-in wrapper:
 
+To compile the application
+
 ```powershell
-.\gradlew.bat :app:assembleDebug
-.\gradlew.bat :app:testDebugUnitTest
+.\gradlew.bat assembleDebug
+```
+
+the output is generated at .\app\build\outputs\apk\debug\app-debug.apk
+to install in a connected device run
+
+```
+adb install .\app\build\outputs\apk\debug\app-debug.apk
 ```
 
 Instrumented tests require a connected Android device or emulator:
