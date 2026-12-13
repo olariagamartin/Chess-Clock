@@ -3,7 +3,11 @@ package com.themarto.chessclock.clocks
 import android.app.Application
 import android.content.Context
 import android.text.format.DateUtils
-import androidx.lifecycle.*
+import androidx.lifecycle.LiveData
+import androidx.lifecycle.MutableLiveData
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.map
+import androidx.lifecycle.viewModelScope
 import com.themarto.chessclock.SettingsFragment.Companion.ALERT_TIME_KEY
 import com.themarto.chessclock.SettingsFragment.Companion.CLOCK_FONT_SIZE_KEY
 import com.themarto.chessclock.SettingsFragment.Companion.LOW_TIME_WARNING_KEY
@@ -14,7 +18,6 @@ import com.themarto.chessclock.database.ChessClock
 import com.themarto.chessclock.database.ChessClockDatabase
 import com.themarto.chessclock.utils.ChessUtils.Companion.CURRENT_CLOCK_KEY
 import com.themarto.chessclock.utils.ClockFontSizePicker
-import com.themarto.chessclock.utils.MyCountDownTimer
 import com.themarto.chessclock.utils.MyCountDownTimer.Companion.NOT_STARTED
 import com.themarto.chessclock.utils.MyCountDownTimer.Companion.ONE_MINUTE
 import com.themarto.chessclock.utils.MyCountDownTimer.Companion.ONE_SECOND
@@ -55,16 +58,28 @@ class ClocksViewModel(application: Application) : ViewModel() {
     }
     val clockFontSize: LiveData<String> = _clockFontSize
 
-    // Timer 1
-    private lateinit var timer1: MyCountDownTimer
+    // Player 1 Clock
+    private val player1Clock = PlayerClock(
+        callback = object : PlayerClock.Callback {
+            override fun onTick(timeLeft: Long) {
+                _timeLeft1.value = timeLeft
+            }
+
+            override fun onTimeUp() {
+                onTimeUpPlayerOne()
+            }
+
+            override fun onAlertTimeChanged(showAlert: Boolean) {
+                _showAlertTimeOne.value = showAlert
+                if (showAlert) {
+                    vibrate()
+                }
+            }
+        }
+    )
     private val _timeLeft1 = MutableLiveData<Long>()
     private val timeLeft1: LiveData<Long> get() = _timeLeft1
     val timeLeftString1 = timeLeft1.map {
-        /* elapsedSeconds passed this way allows to set times like
-            14sec, 56millis (which it's shown as 00:14) to be 15sec,55millis
-            (which it's shown as 00:15). So when the time is 0sec, n-millis, it will
-            show 00:01 until the time is 0sec 0millis when it'll be 00:00 (time up)
-         */
         DateUtils.formatElapsedTime(((it + ONE_SECOND - 1) / ONE_SECOND))
     }
     private val _playerOneMoves = MutableLiveData<Int>()
@@ -76,16 +91,28 @@ class ClocksViewModel(application: Application) : ViewModel() {
     private val _showHintOne = MutableLiveData<Boolean>()
     val showHintOne: LiveData<Boolean> get() = _showHintOne
 
-    // Timer 2
-    private lateinit var timer2: MyCountDownTimer
+    // Player 2 Clock
+    private val player2Clock = PlayerClock(
+        callback = object : PlayerClock.Callback {
+            override fun onTick(timeLeft: Long) {
+                _timeLeft2.value = timeLeft
+            }
+
+            override fun onTimeUp() {
+                onTimeUpPlayerTwo()
+            }
+
+            override fun onAlertTimeChanged(showAlert: Boolean) {
+                _showAlertTimeTwo.value = showAlert
+                if (showAlert) {
+                    vibrate()
+                }
+            }
+        }
+    )
     private val _timeLeft2 = MutableLiveData<Long>()
     private val timeLeft2: LiveData<Long> get() = _timeLeft2
     val timeLeftString2 = timeLeft2.map {
-        /* elapsedSeconds passed this way allows to set times like
-            14sec, 56millis (which it's shown as 00:14) to be 15sec,55millis
-            (which it's shown as 00:15). So when the time is 0sec, n-millis, it will
-            show 00:01 until the time is 0sec 0millis when it'll be 00:00 (time up)
-         */
         DateUtils.formatElapsedTime(((it + ONE_SECOND - 1) / ONE_SECOND))
     }
     private val _playerTwoMoves = MutableLiveData<Int>()
@@ -120,9 +147,6 @@ class ClocksViewModel(application: Application) : ViewModel() {
         }
     }
 
-    private var timeAlertCheck1: (Long) -> Unit = {}
-    private var timeAlertCheck2: (Long) -> Unit = {}
-
     private val _vibrate = MutableLiveData<Boolean>()
     val vibrate: LiveData<Boolean> get() = _vibrate
 
@@ -130,6 +154,8 @@ class ClocksViewModel(application: Application) : ViewModel() {
     val playTimeUpSound: LiveData<Boolean> get() = _playTimeUpSound
 
     init {
+        _timeLeft1.value = player1Clock.timeLeft
+        _timeLeft2.value = player2Clock.timeLeft
         initializeCurrentClock()
         _gamePaused.value = true
         _turn.value = NO_TURN
@@ -153,22 +179,23 @@ class ClocksViewModel(application: Application) : ViewModel() {
     private fun updateAlertPrefs() {
         lowTimeWarningActive = pref.getBoolean(LOW_TIME_WARNING_KEY, false)
         timeAlert = pref.getLong(ALERT_TIME_KEY, 0)
-        setAlertTimeChecks()
+        player1Clock.updateAlertSettings(lowTimeWarningActive, timeAlert)
+        player2Clock.updateAlertSettings(lowTimeWarningActive, timeAlert)
     }
 
-    private fun updateClock () {
+    private fun updateClock() {
         val clockIdUpdated = pref.getLong(CURRENT_CLOCK_KEY, -1)
         if (clockIdUpdated != clockId) {
             clockId = clockIdUpdated
-            if (timer1.state == NOT_STARTED && timer2.state == NOT_STARTED) {
+            if (player1Clock.state == NOT_STARTED && player2Clock.state == NOT_STARTED) {
                 initializeCurrentClock()
             }
         }
     }
 
-    private fun setPlayerMovesInitialValues () {
-        _playerOneMoves.value = 0
-        _playerTwoMoves.value = 0
+    private fun setPlayerMovesInitialValues() {
+        _playerOneMoves.value = player1Clock.movesCount
+        _playerTwoMoves.value = player2Clock.movesCount
     }
 
     private fun setShowHintInitialValues() {
@@ -176,7 +203,7 @@ class ClocksViewModel(application: Application) : ViewModel() {
         _showHintTwo.value = true
     }
 
-    private fun setShowAlertTimeInitialValues () {
+    private fun setShowAlertTimeInitialValues() {
         _showAlertTimeOne.value = false
         _showAlertTimeTwo.value = false
     }
@@ -184,42 +211,13 @@ class ClocksViewModel(application: Application) : ViewModel() {
     private fun initializeCurrentClock() {
         viewModelScope.launch {
             clock = database.get(clockId)
-            initializeTimer1()
-            initializeTimer2()
-            setAlertTimeChecks()
+            val firstPlayerTime = clock?.firstPlayerTime ?: (ONE_MINUTE * 5)
+            val secondPlayerTime = clock?.secondPlayerTime ?: (ONE_MINUTE * 5)
+            val increment = clock?.increment ?: 0L
 
-        }
-    }
-
-    private fun initializeTimer1() {
-        val firstPlayerTime = clock?.firstPlayerTime ?: ONE_MINUTE * 5
-        _timeLeft1.value = firstPlayerTime
-        timer1 = object : MyCountDownTimer(firstPlayerTime, ONE_SECOND / 100) {
-            override fun onTickTimer(millisUntilFinished: Long) {
-                _timeLeft1.value = millisUntilFinished
-                timeAlertCheck1(millisUntilFinished)
-            }
-
-            override fun onFinishTimer() {
-                onTimeUpPlayerOne()
-            }
-
-        }
-    }
-
-    private fun initializeTimer2() {
-        val secondPlayerTime = clock?.secondPlayerTime ?: ONE_MINUTE * 5
-        _timeLeft2.value = secondPlayerTime
-        timer2 = object : MyCountDownTimer(secondPlayerTime, ONE_SECOND / 100) {
-            override fun onTickTimer(millisUntilFinished: Long) {
-                _timeLeft2.value = millisUntilFinished
-                timeAlertCheck2(millisUntilFinished)
-            }
-
-            override fun onFinishTimer() {
-                onTimeUpPlayerTwo()
-            }
-
+            player1Clock.reset(firstPlayerTime, increment)
+            player2Clock.reset(secondPlayerTime, increment)
+            updateAlertPrefs()
         }
     }
 
@@ -239,12 +237,12 @@ class ClocksViewModel(application: Application) : ViewModel() {
         playTimeUpSound()
     }
 
-    private fun playTimeUpSound () {
+    private fun playTimeUpSound() {
         _playTimeUpSound.value = true
         _playTimeUpSound.value = false
     }
 
-    private fun vibrate () {
+    private fun vibrate() {
         if (vibrationActive) {
             _vibrate.value = true
             _vibrate.value = false
@@ -257,10 +255,10 @@ class ClocksViewModel(application: Application) : ViewModel() {
     }
 
     fun onClickClock1() {
-        when (timer1.state) {
+        when (player1Clock.state) {
             NOT_STARTED -> {
-                if (timer2.state == NOT_STARTED) {
-                    timer2.startTimer()
+                if (player2Clock.state == NOT_STARTED) {
+                    player2Clock.start()
                     if (turn.value == NO_TURN) _updateHintText.value = true
                     _turn.value = TURN_2
                     _gamePaused.value = false
@@ -268,21 +266,15 @@ class ClocksViewModel(application: Application) : ViewModel() {
                 }
             }
             RUNNING -> {
-                timer1.pauseTimer()
-                timer2.resumeTimer()
+                player1Clock.onMove()
+                player2Clock.resume()
                 if (soundAfterMoveActive) _playClockSound.value = true
                 _turn.value = TURN_2
-                clock?.let {
-                    timer1.incrementTime(it.increment)
-                    _timeLeft1.value = _timeLeft1.value?.plus(it.increment)
-                }
-                _playerOneMoves.value = _playerOneMoves.value?.plus(1)
-                // check after increment
-                timeAlertCheck1(timeLeft1.value!!)
+                _playerOneMoves.value = player1Clock.movesCount
             }
             PAUSED -> {
                 if (turn.value == TURN_1) {
-                    timer1.resumeTimer()
+                    player1Clock.resume()
                     _gamePaused.value = false
                     hideHintTexts()
                 }
@@ -291,10 +283,10 @@ class ClocksViewModel(application: Application) : ViewModel() {
     }
 
     fun onClickClock2() {
-        when (timer2.state) {
+        when (player2Clock.state) {
             NOT_STARTED -> {
-                if (timer1.state == NOT_STARTED) {
-                    timer1.startTimer()
+                if (player1Clock.state == NOT_STARTED) {
+                    player1Clock.start()
                     if (turn.value == NO_TURN) _updateHintText.value = true
                     _turn.value = TURN_1
                     _gamePaused.value = false
@@ -302,21 +294,15 @@ class ClocksViewModel(application: Application) : ViewModel() {
                 }
             }
             RUNNING -> {
-                timer2.pauseTimer()
-                timer1.resumeTimer()
+                player2Clock.onMove()
+                player1Clock.resume()
                 if (soundAfterMoveActive) _playClockSound.value = true
                 _turn.value = TURN_1
-                clock?.let {
-                    timer2.incrementTime(it.increment)
-                    _timeLeft2.value = _timeLeft2.value?.plus(it.increment)
-                }
-                _playerTwoMoves.value = _playerTwoMoves.value?.plus(1)
-                // check after increment
-                timeAlertCheck2(timeLeft2.value!!)
+                _playerTwoMoves.value = player2Clock.movesCount
             }
             PAUSED -> {
                 if (turn.value == TURN_2) {
-                    timer2.resumeTimer()
+                    player2Clock.resume()
                     _gamePaused.value = false
                     hideHintTexts()
                 }
@@ -349,48 +335,14 @@ class ClocksViewModel(application: Application) : ViewModel() {
         }
     }
 
-    private fun setAlertTimeChecks() {
-        if (lowTimeWarningActive && timeAlert > 0) {
-            if (timeAlert < clock?.firstPlayerTime ?: ONE_MINUTE * 5) {
-                timeAlertCheck1 = { currentTime ->
-                    if (currentTime < timeAlert && showAlertTimeOne.value == false) {
-                        _showAlertTimeOne.value = true
-                        vibrate()
-                    } else if (currentTime > timeAlert && showAlertTimeOne.value == true) {
-                        _showAlertTimeOne.value = false
-                    }
-                }
-            }
-            else {
-                timeAlertCheck1 = {}
-            }
-            if (timeAlert < clock?.secondPlayerTime ?: ONE_MINUTE * 5) {
-                timeAlertCheck2 = { currentTime ->
-                    if (currentTime < timeAlert && showAlertTimeTwo.value == false) {
-                        _showAlertTimeTwo.value = true
-                        vibrate()
-                    } else if (currentTime > timeAlert && showAlertTimeTwo.value == true) {
-                        _showAlertTimeTwo.value = false
-                    }
-                }
-            }
-            else {
-                timeAlertCheck2 = {}
-            }
-        } else {
-            timeAlertCheck1 = {}
-            timeAlertCheck2 = {}
-        }
-    }
-
     private fun pauseTimers() {
-        timer1.pauseTimer()
-        timer2.pauseTimer()
+        player1Clock.pause()
+        player2Clock.pause()
     }
 
     override fun onCleared() {
         super.onCleared()
-        timer1.cancelTimer()
-        timer2.cancelTimer()
+        player1Clock.cancel()
+        player2Clock.cancel()
     }
 }
