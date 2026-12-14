@@ -21,6 +21,7 @@ import androidx.transition.TransitionManager
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.themarto.chessclock.R
 import com.themarto.chessclock.databinding.FragmentClocksBinding
+import com.themarto.chessclock.enums.ClockOrientation
 import com.themarto.chessclock.utils.ClockFontSizePicker
 import com.themarto.chessclock.utils.ViewUtils
 
@@ -180,6 +181,65 @@ class ClocksFragment : Fragment() {
                     binding.clock1.textViewClock.textSize = 100f
                     binding.clock2.textViewClock.textSize = 100f
                 }
+            }
+        }
+
+        viewModel.clockOrientation.observe(viewLifecycleOwner) { orientation ->
+            updateClockOrientation(orientation)
+        }
+    }
+
+    private var currentOrientation: String = ClockOrientation.OPPOSITE.name
+
+    private fun updateClockOrientation(orientation: String) {
+        currentOrientation = orientation
+        binding.clock1Container.post {
+            applyClockOrientation()
+        }
+    }
+
+    private fun applyClockOrientation() {
+        if (_binding == null) return
+        val containerWidth = binding.clock1Container.width
+        val containerHeight = binding.clock1Container.height
+
+        if (containerWidth <= 0 || containerHeight <= 0) return
+
+        val isSideOrientation = currentOrientation == ClockOrientation.LEFT.name || currentOrientation == ClockOrientation.RIGHT.name
+
+        val p1 = binding.clock1.root.layoutParams
+        val p2 = binding.clock2.root.layoutParams
+
+        if (isSideOrientation) {
+            p1.width = containerHeight
+            p1.height = containerWidth
+            p2.width = containerHeight
+            p2.height = containerWidth
+        } else {
+            p1.width = ViewGroup.LayoutParams.MATCH_PARENT
+            p1.height = ViewGroup.LayoutParams.MATCH_PARENT
+            p2.width = ViewGroup.LayoutParams.MATCH_PARENT
+            p2.height = ViewGroup.LayoutParams.MATCH_PARENT
+        }
+
+        binding.clock1.root.layoutParams = p1
+        binding.clock2.root.layoutParams = p2
+
+        binding.clock1Container.rotation = 0f
+        binding.clock2Container.rotation = 0f
+
+        when (currentOrientation) {
+            ClockOrientation.OPPOSITE.name -> {
+                binding.clock1.root.rotation = 180f
+                binding.clock2.root.rotation = 0f
+            }
+            ClockOrientation.LEFT.name -> {
+                binding.clock1.root.rotation = 90f
+                binding.clock2.root.rotation = 90f
+            }
+            ClockOrientation.RIGHT.name -> {
+                binding.clock1.root.rotation = 270f
+                binding.clock2.root.rotation = 270f
             }
         }
     }

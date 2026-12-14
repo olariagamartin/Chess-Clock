@@ -10,12 +10,14 @@ import androidx.lifecycle.map
 import androidx.lifecycle.viewModelScope
 import com.themarto.chessclock.SettingsFragment.Companion.ALERT_TIME_KEY
 import com.themarto.chessclock.SettingsFragment.Companion.CLOCK_FONT_SIZE_KEY
+import com.themarto.chessclock.SettingsFragment.Companion.CLOCK_ORIENTATION_KEY
 import com.themarto.chessclock.SettingsFragment.Companion.LOW_TIME_WARNING_KEY
 import com.themarto.chessclock.SettingsFragment.Companion.PREFERENCES_NAME
 import com.themarto.chessclock.SettingsFragment.Companion.SOUND_AFTER_MOVE_KEY
 import com.themarto.chessclock.SettingsFragment.Companion.VIBRATE_KEY
 import com.themarto.chessclock.database.ChessClock
 import com.themarto.chessclock.database.ChessClockDatabase
+import com.themarto.chessclock.enums.ClockOrientation
 import com.themarto.chessclock.utils.ChessUtils.Companion.CURRENT_CLOCK_KEY
 import com.themarto.chessclock.utils.ClockFontSizePicker
 import com.themarto.chessclock.utils.MyCountDownTimer.Companion.NOT_STARTED
@@ -57,6 +59,11 @@ class ClocksViewModel(application: Application) : ViewModel() {
         value = pref.getString(CLOCK_FONT_SIZE_KEY, ClockFontSizePicker.FontSize.MEDIUM.name)
     }
     val clockFontSize: LiveData<String> = _clockFontSize
+
+    private val _clockOrientation = MutableLiveData<String>().apply {
+        value = pref.getString(CLOCK_ORIENTATION_KEY, ClockOrientation.OPPOSITE.name)
+    }
+    val clockOrientation: LiveData<String> = _clockOrientation
 
     // Player 1 Clock
     private val player1Clock = PlayerClock(
@@ -172,6 +179,8 @@ class ClocksViewModel(application: Application) : ViewModel() {
         soundAfterMoveActive = pref.getBoolean(SOUND_AFTER_MOVE_KEY, true)
 
         _clockFontSize.value = pref.getString(CLOCK_FONT_SIZE_KEY, ClockFontSizePicker.FontSize.MEDIUM.name)
+
+        _clockOrientation.value = pref.getString(CLOCK_ORIENTATION_KEY, ClockOrientation.OPPOSITE.name)
 
         updateClock()
     }
