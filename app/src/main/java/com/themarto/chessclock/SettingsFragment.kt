@@ -10,6 +10,7 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.navigation.fragment.findNavController
 import com.themarto.chessclock.databinding.FragmentSettingsBinding
+import com.themarto.chessclock.enums.ClockOrientation
 import com.themarto.chessclock.utils.ClockFontSizePicker
 import com.themarto.chessclock.utils.MyCountDownTimer.Companion.ONE_MINUTE
 import com.themarto.chessclock.utils.MyCountDownTimer.Companion.ONE_SECOND
@@ -81,7 +82,18 @@ class SettingsFragment : Fragment() {
         binding.clockFontSizeContainer.setOnClickListener {
             showClockFontSizePicker()
         }
-        //...
+
+        binding.orientationOppositeContainer.setOnClickListener {
+            selectOrientation(ClockOrientation.OPPOSITE)
+        }
+
+        binding.orientationLeftContainer.setOnClickListener {
+            selectOrientation(ClockOrientation.LEFT)
+        }
+
+        binding.orientationRightContainer.setOnClickListener {
+            selectOrientation(ClockOrientation.RIGHT)
+        }
 
         ViewUtils.handleInsets(binding.root)
         return binding.root
@@ -103,6 +115,30 @@ class SettingsFragment : Fragment() {
 
         val clockFontSize = pref.getString(CLOCK_FONT_SIZE_KEY, ClockFontSizePicker.FontSize.MEDIUM.name)
         setFontSizeValueText(clockFontSize)
+
+        val clockOrientation = pref.getString(CLOCK_ORIENTATION_KEY, ClockOrientation.OPPOSITE.name)
+        updateOrientationUI(clockOrientation)
+    }
+
+    private fun selectOrientation(orientation: ClockOrientation) {
+        pref.edit().putString(CLOCK_ORIENTATION_KEY, orientation.name).apply()
+        updateOrientationUI(orientation.name)
+    }
+
+    private fun updateOrientationUI(orientationName: String?) {
+        val currentOrientation = orientationName ?: ClockOrientation.OPPOSITE.name
+        binding.orientationOppositeContainer.setBackgroundResource(
+            if (currentOrientation == ClockOrientation.OPPOSITE.name) R.drawable.bg_clock_orientation_selected
+            else R.drawable.bg_clock_orientation_unselected
+        )
+        binding.orientationLeftContainer.setBackgroundResource(
+            if (currentOrientation == ClockOrientation.LEFT.name) R.drawable.bg_clock_orientation_selected
+            else R.drawable.bg_clock_orientation_unselected
+        )
+        binding.orientationRightContainer.setBackgroundResource(
+            if (currentOrientation == ClockOrientation.RIGHT.name) R.drawable.bg_clock_orientation_selected
+            else R.drawable.bg_clock_orientation_unselected
+        )
     }
 
     private fun setFontSizeValueText(clockFontSize: String?) {
