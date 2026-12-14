@@ -70,4 +70,5 @@
     <string name="small">Klein</string>
     <string name="medium">Mittel</string>
     <string name="large">Groß</string>
+    <string name="clock_orientation_title">Uhrenausrichtung</string>
 </resources>

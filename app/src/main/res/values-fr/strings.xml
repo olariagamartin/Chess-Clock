@@ -70,4 +70,5 @@
     <string name="small">Petit</string>
     <string name="medium">Moyen</string>
     <string name="large">Grand</string>
+    <string name="clock_orientation_title">Orientation de la pendule</string>
 </resources>

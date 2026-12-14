@@ -70,4 +70,5 @@
     <string name="small">Pequeño</string>
     <string name="medium">Mediano</string>
     <string name="large">Grande</string>
+    <string name="clock_orientation_title">Orientación del reloj</string>
 </resources>

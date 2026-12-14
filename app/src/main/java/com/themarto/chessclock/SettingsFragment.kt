@@ -29,6 +29,7 @@ class SettingsFragment : Fragment() {
         const val LOW_TIME_WARNING_KEY = "low_time_warning"
         const val ALERT_TIME_KEY = "alert_time"
         const val CLOCK_FONT_SIZE_KEY = "clock_font_size"
+        const val CLOCK_ORIENTATION_KEY = "clock_orientation"
     }
 
     override fun onCreateView(
