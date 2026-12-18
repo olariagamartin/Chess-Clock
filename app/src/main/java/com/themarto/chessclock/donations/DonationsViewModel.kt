@@ -16,9 +16,12 @@ import com.android.billingclient.api.Purchase
 import com.android.billingclient.api.PurchasesUpdatedListener
 import com.android.billingclient.api.QueryProductDetailsParams
 
+import android.util.Log
+
 class DonationsViewModel(application: Application) : AndroidViewModel(application), PurchasesUpdatedListener {
 
     companion object {
+        private const val TAG = "DonationsViewModel"
         const val SKU_CANDIDATE_MASTER = "donation_candidate_master"
         const val SKU_INTERNATIONAL_MASTER = "donation_international_master"
         const val SKU_GRANDMASTER = "donation_grandmaster"
@@ -46,12 +49,15 @@ class DonationsViewModel(application: Application) : AndroidViewModel(applicatio
         billingClient.startConnection(object : BillingClientStateListener {
             override fun onBillingSetupFinished(billingResult: BillingResult) {
                 if (billingResult.responseCode == BillingClient.BillingResponseCode.OK) {
+                    Log.d(TAG, "Billing setup finished successfully")
                     queryProductDetails()
+                } else {
+                    Log.e(TAG, "Billing setup failed with response code: ${billingResult.responseCode}, message: ${billingResult.debugMessage}")
                 }
             }
 
             override fun onBillingServiceDisconnected() {
-                // Connection disconnected, retry logic could be added here if needed
+                Log.w(TAG, "Billing service disconnected")
             }
         })
     }
@@ -77,12 +83,15 @@ class DonationsViewModel(application: Application) : AndroidViewModel(applicatio
             .build()
 
         billingClient.queryProductDetailsAsync(params) { billingResult, productDetailsList ->
-            if (billingResult.responseCode == BillingClient.BillingResponseCode.OK && productDetailsList.isNotEmpty()) {
+            if (billingResult.responseCode == BillingClient.BillingResponseCode.OK) {
+                Log.d(TAG, "Queried product details successfully: ${productDetailsList.size} products found")
                 val map = mutableMapOf<String, ProductDetails>()
                 for (productDetails in productDetailsList) {
                     map[productDetails.productId] = productDetails
                 }
                 _productDetailsMap.postValue(map)
+            } else {
+                Log.e(TAG, "queryProductDetailsAsync failed: code=${billingResult.responseCode}, msg=${billingResult.debugMessage}")
             }
         }
     }
@@ -101,10 +110,11 @@ class DonationsViewModel(application: Application) : AndroidViewModel(applicatio
 
             billingClient.launchBillingFlow(activity, flowParams)
         } else {
-            // If product details aren't retrieved yet from Play Store, re-query connection or notify
+            Log.w(TAG, "Product details null for $productId. Billing client ready=${billingClient.isReady}")
             if (!billingClient.isReady) {
                 startBillingConnection()
             }
+            _errorEvent.postValue("Product details not available. Please ensure products are configured in Google Play Console and tested with a Play Store account.")
         }
     }
 

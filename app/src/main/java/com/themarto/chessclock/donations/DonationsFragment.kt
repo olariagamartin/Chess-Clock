@@ -74,6 +74,7 @@ class DonationsFragment : Fragment() {
 
         viewModel.errorEvent.observe(viewLifecycleOwner) { errorMsg ->
             if (!errorMsg.isNullOrEmpty()) {
+                Toast.makeText(requireContext(), errorMsg, Toast.LENGTH_LONG).show()
                 viewModel.clearEvents()
             }
         }
