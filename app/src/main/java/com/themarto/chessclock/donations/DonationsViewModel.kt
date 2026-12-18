@@ -82,8 +82,9 @@ class DonationsViewModel(application: Application) : AndroidViewModel(applicatio
             .setProductList(productList)
             .build()
 
-        billingClient.queryProductDetailsAsync(params) { billingResult, productDetailsList ->
+        billingClient.queryProductDetailsAsync(params) { billingResult, queryProductDetailsResult ->
             if (billingResult.responseCode == BillingClient.BillingResponseCode.OK) {
+                val productDetailsList = queryProductDetailsResult.productDetailsList
                 Log.d(TAG, "Queried product details successfully: ${productDetailsList.size} products found")
                 val map = mutableMapOf<String, ProductDetails>()
                 for (productDetails in productDetailsList) {
