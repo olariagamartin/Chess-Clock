@@ -55,5 +55,18 @@
         android:id="@+id/settingsFragment"
         android:name="com.themarto.chessclock.SettingsFragment"
         android:label="fragment_settings"
-        tools:layout="@layout/fragment_settings" />
+        tools:layout="@layout/fragment_settings">
+        <action
+            android:id="@+id/action_settingsFragment_to_donationsFragment"
+            app:destination="@id/donationsFragment"
+            app:enterAnim="@anim/slide_in_left"
+            app:exitAnim="@anim/slide_out_right"
+            app:popEnterAnim="@anim/slide_in_right"
+            app:popExitAnim="@anim/slide_out_left" />
+    </fragment>
+    <fragment
+        android:id="@+id/donationsFragment"
+        android:name="com.themarto.chessclock.donations.DonationsFragment"
+        android:label="fragment_donations"
+        tools:layout="@layout/fragment_donations" />
 </navigation>

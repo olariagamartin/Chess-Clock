@@ -71,4 +71,20 @@
     <string name="medium">Mediano</string>
     <string name="large">Grande</string>
     <string name="clock_orientation_title">Orientación del reloj</string>
+
+    <string name="donations_title">Donaciones</string>
+    <string name="donations_summary">Apoya el desarrollo de la aplicación</string>
+    <string name="thank_you_title">¡Gracias por jugar!</string>
+    <string name="thank_you_subtitle">Tu apoyo mantiene Chess Clock rápido, confiable y completamente libre de anuncios para cada partida.</string>
+    <string name="choose_tier_title">Elige un nivel de donación</string>
+    <string name="tier_candidate_master">Candidato a Maestro</string>
+    <string name="tier_candidate_master_sub">Café para el desarrollador</string>
+    <string name="tier_candidate_master_price">$2</string>
+    <string name="tier_international_master">Maestro Internacional</string>
+    <string name="tier_international_master_sub">Apoya nuevas funciones del reloj</string>
+    <string name="tier_international_master_price">$5</string>
+    <string name="tier_grandmaster">Gran Maestro</string>
+    <string name="tier_grandmaster_sub">Patrocinio completo de torneos</string>
+    <string name="tier_grandmaster_price">$10</string>
+    <string name="donation_success_toast">¡Muchas gracias por tu apoyo!</string>
 </resources>

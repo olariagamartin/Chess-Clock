@@ -71,4 +71,19 @@
     <string name="large">Large</string>
     <string name="clock_orientation_title">Clock orientation</string>
 
+    <string name="donations_title">Donations</string>
+    <string name="donations_summary">Support app development</string>
+    <string name="thank_you_title">Thank you for playing!</string>
+    <string name="thank_you_subtitle">Your support keeps Chess Clock fast, reliable, and completely ad-free for every match.</string>
+    <string name="choose_tier_title">Choose a donation tier</string>
+    <string name="tier_candidate_master">Candidate Master</string>
+    <string name="tier_candidate_master_sub">Coffee for the developer</string>
+    <string name="tier_candidate_master_price">$2</string>
+    <string name="tier_international_master">International Master</string>
+    <string name="tier_international_master_sub">Supports new clock features</string>
+    <string name="tier_international_master_price">$5</string>
+    <string name="tier_grandmaster">Grandmaster</string>
+    <string name="tier_grandmaster_sub">Full tournament patronage</string>
+    <string name="tier_grandmaster_price">$10</string>
+    <string name="donation_success_toast">Thank you so much for your support!</string>
 </resources>

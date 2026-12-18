@@ -95,6 +95,10 @@ class SettingsFragment : Fragment() {
             selectOrientation(ClockOrientation.RIGHT)
         }
 
+        binding.donationsSettingContainer.setOnClickListener {
+            findNavController().navigate(R.id.action_settingsFragment_to_donationsFragment)
+        }
+
         ViewUtils.handleInsets(binding.root)
         return binding.root
     }

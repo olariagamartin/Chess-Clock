@@ -71,4 +71,20 @@
     <string name="medium">Médio</string>
     <string name="large">Grande</string>
     <string name="clock_orientation_title">Orientação do relógio</string>
+
+    <string name="donations_title">Doações</string>
+    <string name="donations_summary">Apoie o desenvolvimento do aplicativo</string>
+    <string name="thank_you_title">Obrigado por jogar!</string>
+    <string name="thank_you_subtitle">Seu apoio mantém o Relógio de Xadrez rápido, confiável e totalmente sem anúncios para cada partida.</string>
+    <string name="choose_tier_title">Escolha um nível de doação</string>
+    <string name="tier_candidate_master">Candidato a Mestre</string>
+    <string name="tier_candidate_master_sub">Café para o desenvolvedor</string>
+    <string name="tier_candidate_master_price">$2</string>
+    <string name="tier_international_master">Mestre Internacional</string>
+    <string name="tier_international_master_sub">Apoia novos recursos do relógio</string>
+    <string name="tier_international_master_price">$5</string>
+    <string name="tier_grandmaster">Grande Mestre</string>
+    <string name="tier_grandmaster_sub">Patrocínio completo de torneios</string>
+    <string name="tier_grandmaster_price">$10</string>
+    <string name="donation_success_toast">Muito obrigado pelo seu apoio!</string>
 </resources>

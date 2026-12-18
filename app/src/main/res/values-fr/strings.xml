@@ -71,4 +71,20 @@
     <string name="medium">Moyen</string>
     <string name="large">Grand</string>
     <string name="clock_orientation_title">Orientation de la pendule</string>
+
+    <string name="donations_title">Dons</string>
+    <string name="donations_summary">Soutenir le développement de l’application</string>
+    <string name="thank_you_title">Merci de jouer !</string>
+    <string name="thank_you_subtitle">Votre soutien permet à la pendule d’échecs de rester rapide, fiable et totalement sans publicité pour chaque partie.</string>
+    <string name="choose_tier_title">Choisissez un niveau de don</string>
+    <string name="tier_candidate_master">Candidat maître</string>
+    <string name="tier_candidate_master_sub">Un café pour le développeur</string>
+    <string name="tier_candidate_master_price">$2</string>
+    <string name="tier_international_master">Maître international</string>
+    <string name="tier_international_master_sub">Soutient les nouvelles fonctionnalités</string>
+    <string name="tier_international_master_price">$5</string>
+    <string name="tier_grandmaster">Grand maître</string>
+    <string name="tier_grandmaster_sub">Parrainage complet de tournoi</string>
+    <string name="tier_grandmaster_price">$10</string>
+    <string name="donation_success_toast">Merci beaucoup pour votre soutien !</string>
 </resources>
