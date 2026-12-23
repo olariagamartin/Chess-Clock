@@ -119,4 +119,11 @@
     <string name="theme_confirm">Delete “%1$s”?</string>
     <string name="theme_fallback">%1$s will become the active theme.</string>
     <string name="theme_missing">Theme no longer exists</string>
+    <string name="theme_apply">Apply</string>
+    <string name="theme_invalid">Use six hex digits, e.g. #0060A8</string>
+    <string name="theme_hex">Hex color</string>
+    <string name="theme_r">Red</string>
+    <string name="theme_g">Green</string>
+    <string name="theme_b">Blue</string>
+    <string name="theme_choose">Choose a custom color for %1$s</string>
 </resources>

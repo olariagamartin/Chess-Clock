@@ -1,6 +1,7 @@
 package com.themarto.chessclock.select_theme
 
 import android.graphics.drawable.GradientDrawable
+import android.graphics.drawable.LayerDrawable
 import android.os.Bundle
 import android.view.View
 import android.widget.ImageButton
@@ -56,6 +57,9 @@ class EditThemeFragment : Fragment(R.layout.fragment_edit_theme) {
             top.minimumHeight = height
             bottom.minimumHeight = height
         }
+        childFragmentManager.setFragmentResultListener(ColorPickerDialogFragment.RESULT, viewLifecycleOwner) { _, result ->
+            editor.color(result.getBoolean(ColorPickerDialogFragment.TOP), result.getInt(ColorPickerDialogFragment.COLOR))
+        }
         setup(binding.upper, true, listOf(R.color.grey_800, R.color.deep_blue, R.color.blue_600,
             R.color.dark_blue, R.color.hot_pink, R.color.orange, R.color.grey_100))
         setup(binding.lower, false, listOf(R.color.grey_100, R.color.teal, R.color.aquamarine,
@@ -100,6 +104,12 @@ class EditThemeFragment : Fragment(R.layout.fragment_edit_theme) {
 
     private fun setup(section: ThemeColorSectionBinding, top: Boolean, colors: List<Int>) {
         section.title.setText(if (top) R.string.theme_top else R.string.theme_bottom)
+        section.custom.contentDescription = getString(R.string.theme_choose, section.title.text)
+        section.custom.setOnClickListener {
+            val draft = editor.changes.value ?: return@setOnClickListener
+            ColorPickerDialogFragment.newInstance(top, if (top) draft.top else draft.bottom)
+                .show(childFragmentManager, "picker")
+        }
         colors.forEach { resource ->
             val color = ContextCompat.getColor(requireContext(), resource)
             val button = ThemeSwatchBinding.inflate(layoutInflater, section.choices, true).root
@@ -111,18 +121,32 @@ class EditThemeFragment : Fragment(R.layout.fragment_edit_theme) {
 
     private fun render(section: ThemeColorSectionBinding, selected: Int) {
         section.hex.text = ThemeUtils.hex(selected)
+        section.custom.icon = GradientDrawable().apply {
+            setColor(selected)
+            setStroke(1, 0x44000000)
+        }
         section.choices.children.forEach { view ->
             val color = view.tag as Int
             val button = view as ImageButton
             button.isSelected = color == selected
-            button.setImageDrawable(GradientDrawable().apply {
+            val circle = GradientDrawable().apply {
                 shape = GradientDrawable.OVAL
                 setColor(color)
                 val size = (38 * resources.displayMetrics.density).toInt()
                 setSize(size, size)
-                setStroke(if (button.isSelected) (2 * resources.displayMetrics.density).toInt() else 1,
-                    if (button.isSelected) 0xFF212121.toInt() else 0x44000000)
-            })
+                setStroke(1, 0x44000000)
+            }
+            if (button.isSelected) {
+                val ring = GradientDrawable().apply {
+                    shape = GradientDrawable.OVAL
+                    setColor(0xFFFFFFFF.toInt())
+                    setStroke((2 * resources.displayMetrics.density).toInt(), 0xFF212121.toInt())
+                }
+                val inset = (3 * resources.displayMetrics.density).toInt()
+                button.setImageDrawable(LayerDrawable(arrayOf(ring, circle)).apply {
+                    setLayerInset(1, inset, inset, inset, inset)
+                })
+            } else button.setImageDrawable(circle)
         }
     }
 

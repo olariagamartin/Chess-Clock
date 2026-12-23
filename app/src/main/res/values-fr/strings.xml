@@ -120,4 +120,11 @@
     <string name="theme_confirm">Supprimer « %1$s » ?</string>
     <string name="theme_fallback">%1$s deviendra le thème actif.</string>
     <string name="theme_missing">Ce thème a été supprimé</string>
+    <string name="theme_apply">Appliquer</string>
+    <string name="theme_invalid">Saisissez six chiffres hexadécimaux, par exemple #0060A8</string>
+    <string name="theme_hex">Couleur hexadécimale</string>
+    <string name="theme_r">Rouge</string>
+    <string name="theme_g">Vert</string>
+    <string name="theme_b">Bleu</string>
+    <string name="theme_choose">Choisir une couleur personnalisée pour %1$s</string>
 </resources>

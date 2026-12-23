@@ -120,4 +120,11 @@
     <string name="theme_confirm">„%1$s“ löschen?</string>
     <string name="theme_fallback">%1$s wird zum aktiven Design.</string>
     <string name="theme_missing">Design nicht mehr vorhanden</string>
+    <string name="theme_apply">Übernehmen</string>
+    <string name="theme_invalid">Sechs Hex-Ziffern, z. B. #0060A8</string>
+    <string name="theme_hex">Hex-Farbe</string>
+    <string name="theme_r">Rot</string>
+    <string name="theme_g">Grün</string>
+    <string name="theme_b">Blau</string>
+    <string name="theme_choose">Eigene Farbe für %1$s wählen</string>
 </resources>

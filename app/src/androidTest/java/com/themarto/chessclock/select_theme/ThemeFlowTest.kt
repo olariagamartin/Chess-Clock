@@ -75,7 +75,7 @@ class ThemeFlowTest {
         }
     }
 
-    @Test fun createDoesNotSelect() {
+    @Test fun createPickSelectEditAndDelete() {
         ActivityScenario.launch(MainActivity::class.java).use { scenario ->
             scenario.openThemes()
             scenario.tap(R.id.create)
@@ -84,11 +84,43 @@ class ThemeFlowTest {
             }
             fun choose(section: Int) = scenario.awaitView(section) {
                 val choices = it.findViewById<android.view.ViewGroup>(R.id.choices)
-                choices.getChildAt(1).performClick()
+                choices.getChildAt(2).performClick()
             }
             choose(R.id.upper)
             choose(R.id.lower)
+            fun picker(section: Int, hex: String, rotate: Boolean) {
+                scenario.awaitView(section) { it.findViewById<View>(R.id.custom).performClick() }
+                fun dialog(activity: MainActivity): androidx.appcompat.app.AlertDialog {
+                    val host = activity.supportFragmentManager.findFragmentById(R.id.navHostFragment)!!
+                    val fragment = host.childFragmentManager.primaryNavigationFragment!!
+                    val manager = fragment.childFragmentManager
+                    manager.executePendingTransactions()
+                    return (manager.findFragmentByTag("picker") as ColorPickerDialogFragment)
+                        .requireDialog() as androidx.appcompat.app.AlertDialog
+                }
+                scenario.onActivity {
+                    val dialog = dialog(it)
+                    val input = dialog.findViewById<TextView>(R.id.hexInput)!!
+                    input.text = "#12345678"
+                    assertFalse(dialog.getButton(-1).isEnabled)
+                    input.text = hex
+                    assertTrue(dialog.getButton(-1).isEnabled)
+                }
+                if (rotate) scenario.recreate()
+                scenario.onActivity {
+                    val dialog = dialog(it)
+                    assertEquals(hex, dialog.findViewById<TextView>(R.id.hexInput)!!.text.toString())
+                    dialog.getButton(-1).performClick()
+                }
+            }
+            picker(R.id.upper, "0060a8", true)
+            picker(R.id.lower, "#26C6DA", false)
+            scenario.awaitView(R.id.hex, "#0060A8")
+            scenario.awaitView(R.id.hex, "#26C6DA")
             scenario.tap(R.id.swap)
+            scenario.awaitView(R.id.upper) {
+                assertEquals("#26C6DA", it.findViewById<TextView>(R.id.hex).text.toString())
+            }
             scenario.tap(R.id.swap)
             scenario.recreate()
             scenario.awaitView(R.id.name, "  Tournament Teal  ")
@@ -102,6 +134,12 @@ class ThemeFlowTest {
             assertTrue(selectedId > 0)
             scenario.tap(R.id.edit)
             scenario.awaitView(R.id.name, "Tournament Teal") { (it as TextView).text = "Updated" }
+            scenario.awaitView(R.id.upper) {
+                assertEquals("#0060A8", it.findViewById<TextView>(R.id.hex).text.toString())
+            }
+            scenario.awaitView(R.id.lower) {
+                assertEquals("#26C6DA", it.findViewById<TextView>(R.id.hex).text.toString())
+            }
             scenario.tap(R.id.save)
             scenario.awaitView(R.id.activeName, "Updated")
             assertEquals(selectedId, ThemeUtils.preferences(context).getLong(ThemeUtils.CUSTOM_KEY, -1))
@@ -114,6 +152,39 @@ class ThemeFlowTest {
             }
             scenario.awaitView(R.id.activeName, context.getString(R.string.theme_classic))
             assertFalse(ThemeUtils.preferences(context).contains(ThemeUtils.CUSTOM_KEY))
+        }
+    }
+
+    @Test fun missingCustomFallsBackAfterLoading() {
+        val preferences = ThemeUtils.preferences(context)
+        preferences.edit().putLong(ThemeUtils.CUSTOM_KEY, Long.MAX_VALUE)
+            .putInt(ThemeUtils.SELECTED_THEME_KEY, 5).commit()
+        ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+            scenario.openThemes()
+            scenario.awaitView(R.id.activeName, context.getString(R.string.theme_classic))
+            assertFalse(preferences.contains(ThemeUtils.CUSTOM_KEY))
+            assertEquals(1, ThemeUtils.selectedPreset(context).id)
+        }
+    }
+
+    @Test fun runtimeTracksEveryPreset() {
+        ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+            scenario.awaitView(R.id.actionGoToSettings)
+            scenario.onActivity { activity ->
+                val model = androidx.lifecycle.ViewModelProvider(activity)[ThemesViewModel::class.java]
+                val clocks = com.themarto.chessclock.databinding.FragmentClocksBinding.bind(
+                    activity.findViewById<View>(R.id.clock1_container).parent as View)
+                for (theme in ThemeUtils.catalog(activity).reversed()) {
+                    model.select(theme.key)
+                    val palette = theme.palette
+                    assertEquals(palette.top, (clocks.clock1Container.background as android.graphics.drawable.ColorDrawable).color)
+                    assertEquals(palette.bottom, (clocks.clock2Container.background as android.graphics.drawable.ColorDrawable).color)
+                    assertEquals(palette.topText, clocks.clock1.textViewClock.currentTextColor)
+                    assertEquals(palette.bottomText, clocks.clock2.textViewHint.currentTextColor)
+                    assertEquals(palette.topText, clocks.clock1.textMovementsCount.currentTextColor)
+                    assertEquals(palette.bottomText, clocks.clock2.alertTimeIcon.imageTintList?.defaultColor)
+                }
+            }
         }
     }
 

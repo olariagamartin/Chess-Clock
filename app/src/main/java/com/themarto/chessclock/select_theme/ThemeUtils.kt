@@ -51,5 +51,12 @@ object ThemeUtils {
     fun customPalette(top: Int, bottom: Int) =
         Palette(top, foreground(top), bottom, foreground(bottom))
 
+    private val rgbPattern = Regex("#?[0-9a-fA-F]{6}")
+
+    fun parseHex(text: String): Int? {
+        if (!rgbPattern.matches(text)) return null
+        return text.removePrefix("#").toInt(16) or 0xFF000000.toInt()
+    }
+
     fun hex(color: Int) = "#%06X".format(color and 0xFFFFFF)
 }
