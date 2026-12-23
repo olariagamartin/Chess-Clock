@@ -114,4 +114,10 @@
     <string name="theme_discard">Verwerfen</string>
     <string name="theme_required">Designnamen eingeben</string>
     <string name="theme_error">Zugriff auf Designs fehlgeschlagen. Erneut versuchen.</string>
+    <string name="theme_edit">Design bearbeiten</string>
+    <string name="theme_edit_named">%1$s bearbeiten</string>
+    <string name="theme_delete">Design löschen</string>
+    <string name="theme_confirm">„%1$s“ löschen?</string>
+    <string name="theme_fallback">%1$s wird zum aktiven Design.</string>
+    <string name="theme_missing">Design nicht mehr vorhanden</string>
 </resources>

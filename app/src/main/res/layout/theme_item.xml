@@ -19,5 +19,12 @@ android:layout_marginBottom="8dp" android:clickable="true" android:focusable="tr
                 android:layout_width="wrap_content" android:layout_height="wrap_content"
                 android:textSize="13sp" android:fontFamily="monospace" />
         </LinearLayout>
+        <ImageButton
+            android:id="@+id/edit"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:src="@drawable/ic_edit_theme"
+            android:visibility="gone" />
     </LinearLayout>
 </com.google.android.material.card.MaterialCardView>

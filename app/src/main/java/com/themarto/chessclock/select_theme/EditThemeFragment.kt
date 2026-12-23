@@ -29,6 +29,20 @@ class EditThemeFragment : Fragment(R.layout.fragment_edit_theme) {
             view.setPadding(bars.left, bars.top, bars.right, bars.bottom)
             insets
         }
+        if (editor.key != null) {
+            binding.toolbar.setTitle(R.string.theme_edit)
+            binding.delete.isVisible = true
+            binding.delete.setOnClickListener {
+                val dialog = MaterialAlertDialogBuilder(requireContext())
+                    .setTitle(getString(R.string.theme_confirm, editor.changes.value?.name))
+                    .setNegativeButton(R.string.cancel_button, null)
+                    .setPositiveButton(R.string.delete_menu_item) { _, _ -> editor.delete() }
+                if (themes.state.value?.selected == editor.key) {
+                    dialog.setMessage(getString(R.string.theme_fallback, getString(R.string.theme_classic)))
+                }
+                dialog.show()
+            }
+        }
         binding.toolbar.setNavigationOnClickListener { close() }
         requireActivity().onBackPressedDispatcher.addCallback(viewLifecycleOwner) { close() }
         binding.preview.apply {
@@ -64,15 +78,24 @@ class EditThemeFragment : Fragment(R.layout.fragment_edit_theme) {
         }
         editor.result.observe(viewLifecycleOwner) { status ->
             val enabled = status == Status.READY || status == Status.FAILED
+            binding.delete.isEnabled = enabled && themes.state.value != null
             binding.save.isEnabled = enabled
             binding.name.isEnabled = enabled
             when (status) {
+                Status.MISSING, Status.LOAD_ERROR -> {
+                    val error = if (status == Status.MISSING) R.string.theme_missing else R.string.theme_error
+                    Toast.makeText(requireContext(), error, Toast.LENGTH_LONG).show()
+                    findNavController().popBackStack()
+                }
                 Status.DONE -> findNavController().popBackStack()
                 Status.FAILED -> Toast.makeText(requireContext(), R.string.theme_error, Toast.LENGTH_LONG).show()
                 else -> Unit
             }
         }
-        themes.state.observe(viewLifecycleOwner) { editor.start(it.active.palette) }
+        themes.state.observe(viewLifecycleOwner) {
+            editor.start(it.active.palette)
+            binding.delete.isEnabled = binding.save.isEnabled
+        }
     }
 
     private fun setup(section: ThemeColorSectionBinding, top: Boolean, colors: List<Int>) {

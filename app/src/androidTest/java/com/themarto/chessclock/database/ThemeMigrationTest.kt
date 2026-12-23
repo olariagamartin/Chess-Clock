@@ -23,20 +23,26 @@ class ThemeMigrationTest {
             val db = Room.databaseBuilder(context, ChessClockDatabase::class.java, file)
                 .addMigrations(ChessClockDatabase.MIGRATION_1_2).build()
             try {
-                    db.openHelper.writableDatabase.query("SELECT * FROM chess_clock").use {
-                        assertEquals(1, it.count)
-                        assertTrue(it.moveToFirst())
-                        assertEquals(listOf(42L, 120000L, 60000L, 2L, 3000L), (0..4).map(it::getLong))
-                    }
-                    runBlocking {
-                        val dao = db.customThemeDao
-                        assertTrue(dao.observe().first().isEmpty())
-                        val row = CustomTheme(name = "Test", topColor = -1, bottomColor = -1)
-                        val id = dao.insert(row)
-                        assertEquals(row.copy(id = id), dao.find(id))
-                        assertEquals(listOf(dao.insert(row), id), dao.observe().first().map { it.id })
-                    }
-                } finally {
+                db.openHelper.writableDatabase.query("SELECT * FROM chess_clock").use {
+                    assertEquals(1, it.count)
+                    assertTrue(it.moveToFirst())
+                    assertEquals(listOf(42L, 120000L, 60000L, 2L, 3000L), (0..4).map(it::getLong))
+                }
+                runBlocking {
+                    val dao = db.customThemeDao
+                    assertTrue(dao.observe().first().isEmpty())
+                    val row = CustomTheme(name = "Test", topColor = -1, bottomColor = -1)
+                    val id = dao.insert(row)
+                    assertEquals(row.copy(id = id), dao.find(id))
+                    assertEquals(listOf(dao.insert(row), id), dao.observe().first().map { it.id })
+                    assertEquals(1, dao.update(row.copy(id = id, name = "Changed")))
+                    assertEquals("Changed", dao.find(id)?.name)
+                    assertEquals(1, dao.delete(id))
+                    assertEquals(0, dao.delete(id))
+                    assertEquals(0, dao.update(row.copy(id = id)))
+                    assertNull(dao.find(id))
+                }
+            } finally {
                 db.close()
             }
         } finally {

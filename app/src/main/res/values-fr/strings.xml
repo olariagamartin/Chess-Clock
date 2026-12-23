@@ -114,4 +114,10 @@
     <string name="theme_discard">Abandonner</string>
     <string name="theme_required">Saisissez un nom de thème</string>
     <string name="theme_error">Accès aux thèmes impossible. Réessayez.</string>
+    <string name="theme_edit">Modifier le thème</string>
+    <string name="theme_edit_named">Modifier %1$s</string>
+    <string name="theme_delete">Supprimer le thème</string>
+    <string name="theme_confirm">Supprimer « %1$s » ?</string>
+    <string name="theme_fallback">%1$s deviendra le thème actif.</string>
+    <string name="theme_missing">Ce thème a été supprimé</string>
 </resources>

@@ -113,4 +113,10 @@
     <string name="theme_discard">Discard</string>
     <string name="theme_required">Enter a theme name</string>
     <string name="theme_error">Could not access themes. Try again.</string>
+    <string name="theme_edit">Edit theme</string>
+    <string name="theme_edit_named">Edit %1$s</string>
+    <string name="theme_delete">Delete theme</string>
+    <string name="theme_confirm">Delete “%1$s”?</string>
+    <string name="theme_fallback">%1$s will become the active theme.</string>
+    <string name="theme_missing">Theme no longer exists</string>
 </resources>

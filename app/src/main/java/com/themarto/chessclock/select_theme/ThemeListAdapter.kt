@@ -6,6 +6,7 @@ import android.graphics.drawable.GradientDrawable
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.core.content.ContextCompat
+import androidx.core.view.isVisible
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
@@ -30,7 +31,10 @@ private object ThemeDiff : DiffUtil.ItemCallback<ThemeItem>() {
     override fun areContentsTheSame(old: ThemeItem, new: ThemeItem) = old == new
 }
 
-class ThemeListAdapter(private val select: (ThemeKey) -> Unit) :
+class ThemeListAdapter(
+    private val select: (ThemeKey) -> Unit,
+    private val editTheme: (ThemeKey.Custom) -> Unit
+) :
     ListAdapter<ThemeItem, ThemeListAdapter.Holder>(ThemeDiff) {
 
     class Holder(val binding: ViewBinding) : RecyclerView.ViewHolder(binding.root)
@@ -83,6 +87,12 @@ class ThemeListAdapter(private val select: (ThemeKey) -> Unit) :
                     if (item.selected) R.color.white else R.color.grey_900)
                 name.setTextColor(text)
                 colors.setTextColor(text)
+                val custom = item.theme.key as? ThemeKey.Custom
+                edit.isVisible = custom != null
+                edit.setColorFilter(text)
+                edit.contentDescription = context.getString(R.string.theme_edit_named, name.text)
+                edit.setOnClickListener(null)
+                if (custom != null) edit.setOnClickListener { editTheme(custom) }
                 root.setOnClickListener { select(item.theme.key) }
             }
         }

@@ -114,4 +114,10 @@
     <string name="theme_discard">Descartar</string>
     <string name="theme_required">Ingresa el nombre del tema</string>
     <string name="theme_error">No se pudo acceder a los temas. Inténtalo de nuevo.</string>
+    <string name="theme_edit">Editar tema</string>
+    <string name="theme_edit_named">Editar %1$s</string>
+    <string name="theme_delete">Eliminar tema</string>
+    <string name="theme_confirm">¿Eliminar «%1$s»?</string>
+    <string name="theme_fallback">%1$s será el tema activo.</string>
+    <string name="theme_missing">El tema ya no existe</string>
 </resources>

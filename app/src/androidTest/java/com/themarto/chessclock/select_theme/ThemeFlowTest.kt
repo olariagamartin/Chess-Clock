@@ -98,6 +98,22 @@ class ThemeFlowTest {
                 assertTrue((it.parent.parent.parent as View).performClick())
             }
             scenario.awaitView(R.id.activeName, "Tournament Teal")
+            val selectedId = ThemeUtils.preferences(context).getLong(ThemeUtils.CUSTOM_KEY, -1)
+            assertTrue(selectedId > 0)
+            scenario.tap(R.id.edit)
+            scenario.awaitView(R.id.name, "Tournament Teal") { (it as TextView).text = "Updated" }
+            scenario.tap(R.id.save)
+            scenario.awaitView(R.id.activeName, "Updated")
+            assertEquals(selectedId, ThemeUtils.preferences(context).getLong(ThemeUtils.CUSTOM_KEY, -1))
+            scenario.tap(R.id.edit)
+            scenario.awaitView(R.id.name, "Updated")
+            scenario.onActivity {
+                val host = it.supportFragmentManager.findFragmentById(R.id.navHostFragment)!!
+                val fragment = host.childFragmentManager.primaryNavigationFragment!!
+                androidx.lifecycle.ViewModelProvider(fragment)[EditThemeViewModel::class.java].delete()
+            }
+            scenario.awaitView(R.id.activeName, context.getString(R.string.theme_classic))
+            assertFalse(ThemeUtils.preferences(context).contains(ThemeUtils.CUSTOM_KEY))
         }
     }
 

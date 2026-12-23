@@ -27,6 +27,14 @@
             </com.google.android.material.textfield.TextInputLayout>
             <include android:id="@+id/upper" layout="@layout/theme_color_section" />
             <include android:id="@+id/lower" layout="@layout/theme_color_section" />
+            <Space android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" />
+            <Button
+                android:id="@+id/delete"
+                style="@style/Widget.MaterialComponents.Button.TextButton"
+                android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:text="@string/theme_delete" android:textColor="#B00020"
+                android:textAllCaps="false" android:visibility="gone"
+                app:icon="@android:drawable/ic_menu_delete" app:iconTint="#B00020" />
         </LinearLayout>
     </ScrollView>
 </LinearLayout>
