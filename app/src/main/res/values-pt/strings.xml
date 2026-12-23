@@ -130,4 +130,5 @@
     <string name="theme_less_saturation">Reduzir saturação</string>
     <string name="theme_wheel_state">Matiz %1$d°, saturação %2$d%%</string>
     <string name="theme_choose">Escolher uma cor personalizada para %1$s</string>
+    <string name="theme_edit_donation_button">Gostando do aplicativo? Considere fazer uma doação</string>
 </resources>

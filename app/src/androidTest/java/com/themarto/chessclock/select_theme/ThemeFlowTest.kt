@@ -181,6 +181,15 @@ class ThemeFlowTest {
         }
     }
 
+    @Test fun editThemeDonationButtonNavigatesToDonations() {
+        ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+            scenario.openThemes()
+            scenario.tap(R.id.create)
+            scenario.tap(R.id.donation_button)
+            scenario.awaitView(R.id.toolbar, context.getString(R.string.donations_title))
+        }
+    }
+
     @Test fun missingCustomFallsBackAfterLoading() {
         val preferences = ThemeUtils.preferences(context)
         preferences.edit().putLong(ThemeUtils.CUSTOM_KEY, Long.MAX_VALUE)

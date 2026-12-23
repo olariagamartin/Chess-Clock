@@ -130,4 +130,5 @@
     <string name="theme_less_saturation">Reducir saturación</string>
     <string name="theme_wheel_state">Tono %1$d°, saturación %2$d%%</string>
     <string name="theme_choose">Elegir un color personalizado para %1$s</string>
+    <string name="theme_edit_donation_button">¿Te gusta la aplicación? Considera hacer una donación</string>
 </resources>

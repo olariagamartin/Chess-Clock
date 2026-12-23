@@ -130,4 +130,5 @@
     <string name="theme_less_saturation">Sättigung verringern</string>
     <string name="theme_wheel_state">Farbton %1$d°, Sättigung %2$d%%</string>
     <string name="theme_choose">Eigene Farbe für %1$s wählen</string>
+    <string name="theme_edit_donation_button">Gefällt dir die App? Unterstütze uns mit einer Spende</string>
 </resources>

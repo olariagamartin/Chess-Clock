@@ -74,6 +74,9 @@ class EditThemeFragment : Fragment(R.layout.fragment_edit_theme) {
                 binding.name.requestFocus()
             } else editor.save()
         }
+        binding.donationButton.setOnClickListener {
+            findNavController().navigate(R.id.action_editThemeFragment_to_donationsFragment)
+        }
         editor.changes.observe(viewLifecycleOwner) {
             if (binding.name.text.toString() != it.name) binding.name.setText(it.name)
             binding.preview.render(ThemeUtils.customPalette(it.top, it.bottom))
