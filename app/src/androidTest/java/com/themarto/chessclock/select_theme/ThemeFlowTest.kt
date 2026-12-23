@@ -1,5 +1,6 @@
 package com.themarto.chessclock.select_theme
 
+import android.view.MotionEvent
 import android.view.View
 import android.widget.TextView
 import androidx.core.view.descendants
@@ -101,6 +102,31 @@ class ThemeFlowTest {
                 scenario.onActivity {
                     val dialog = dialog(it)
                     val input = dialog.findViewById<TextView>(R.id.hexInput)!!
+                    val wheel = dialog.findViewById<ColorWheelView>(R.id.wheel)!!
+                    assertTrue(wheel.width > 0 && wheel.height > 0)
+                    fun touch(x: Float) {
+                        val now = android.os.SystemClock.uptimeMillis()
+                        for (action in listOf(MotionEvent.ACTION_DOWN, MotionEvent.ACTION_UP)) {
+                            val event = MotionEvent.obtain(now, now, action, x, wheel.height / 2f, 0)
+                            try {
+                                assertTrue(wheel.dispatchTouchEvent(event))
+                            } finally {
+                                event.recycle()
+                            }
+                        }
+                    }
+                    input.text = "#FFFFFF"
+                    val center = wheel.width / 2f
+                    val edge = minOf(wheel.width, wheel.height) / 2f - 1f
+                    touch(center + edge)
+                    assertEquals("#FF0000", input.text.toString())
+                    touch(center - edge)
+                    assertEquals("#00FFFF", input.text.toString())
+                    touch(center)
+                    assertEquals("#FFFFFF", input.text.toString())
+                    input.text = "#808080"
+                    touch(center + edge)
+                    assertEquals("#800000", input.text.toString())
                     input.text = "#12345678"
                     assertFalse(dialog.getButton(-1).isEnabled)
                     input.text = hex

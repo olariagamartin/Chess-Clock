@@ -2,7 +2,9 @@ package com.themarto.chessclock.select_theme
 
 import android.app.Dialog
 import android.graphics.Color
+import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
+import kotlin.math.roundToInt
 import android.widget.SeekBar
 import androidx.appcompat.app.AlertDialog
 import androidx.core.os.bundleOf
@@ -23,14 +25,17 @@ class ColorPickerDialogFragment : DialogFragment() {
         }
     }
 
-    private var sample = Color.BLACK
+    private var hsv = FloatArray(3)
     private var input = ""
 
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
         val binding = DialogThemeColorBinding.inflate(layoutInflater)
         val top = requireArguments().getBoolean(TOP)
-        sample = savedInstanceState?.getInt(COLOR) ?: requireArguments().getInt(COLOR)
-        input = savedInstanceState?.getString("input") ?: ThemeUtils.hex(sample)
+        val initial = requireArguments().getInt(COLOR)
+        hsv = savedInstanceState?.getFloatArray("hsv") ?: FloatArray(3).also {
+            Color.colorToHSV(initial, it)
+        }
+        input = savedInstanceState?.getString("input") ?: ThemeUtils.hex(initial)
         val dialog = MaterialAlertDialogBuilder(requireContext())
             .setTitle(if (top) R.string.theme_top else R.string.theme_bottom)
             .setView(binding.root)
@@ -41,11 +46,29 @@ class ColorPickerDialogFragment : DialogFragment() {
                 }
             }.create()
 
-        fun render() {
-            binding.sample.setBackgroundColor(sample)
-            binding.red.progress = Color.red(sample)
-            binding.green.progress = Color.green(sample)
-            binding.blue.progress = Color.blue(sample)
+        val density = resources.displayMetrics.density
+        val track = GradientDrawable().apply {
+            orientation = GradientDrawable.Orientation.LEFT_RIGHT
+            cornerRadius = 6 * density
+            setSize(0, (12 * density).roundToInt())
+        }
+        binding.brightness.progressDrawable = track
+        val sample = GradientDrawable().apply {
+            shape = GradientDrawable.OVAL
+            setStroke(1, 0x44000000)
+        }
+        binding.sample.background = sample
+
+        fun updateTrack() {
+            val bright = Color.HSVToColor(floatArrayOf(hsv[0], hsv[1], 1f))
+            track.colors = intArrayOf(Color.BLACK, bright)
+        }
+
+        fun renderSelection() {
+            binding.wheel.setSelection(hsv[0], hsv[1])
+            binding.brightness.progress = (hsv[2] * 255).roundToInt()
+            updateTrack()
+            sample.setColor(Color.HSVToColor(hsv))
         }
 
         fun validate() {
@@ -54,34 +77,52 @@ class ColorPickerDialogFragment : DialogFragment() {
             binding.hexField.error = if (valid) null else getString(R.string.theme_invalid)
         }
 
-        val listener = object : SeekBar.OnSeekBarChangeListener {
+        // Keep the wheel's continuous HSV values when updating the 8-bit hex field.
+        var updatingHex = false
+        fun showColor() {
+            val color = Color.HSVToColor(hsv)
+            sample.setColor(color)
+            input = ThemeUtils.hex(color)
+            updatingHex = true
+            binding.hexInput.setText(input)
+            binding.hexInput.setSelection(input.length)
+            updatingHex = false
+            validate()
+        }
+
+        binding.wheel.onChange = { hue, saturation ->
+            hsv[0] = hue
+            hsv[1] = saturation
+            updateTrack()
+            showColor()
+        }
+        binding.brightness.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
             override fun onStartTrackingTouch(bar: SeekBar) = Unit
             override fun onStopTrackingTouch(bar: SeekBar) = Unit
             override fun onProgressChanged(bar: SeekBar, progress: Int, fromUser: Boolean) {
                 if (!fromUser) return
-                val color = Color.rgb(binding.red.progress, binding.green.progress, binding.blue.progress)
-                binding.hexInput.setText(ThemeUtils.hex(color))
-                binding.hexInput.setSelection(binding.hexInput.length())
+                hsv[2] = progress / 255f
+                showColor()
             }
-        }
-        listOf(binding.red, binding.green, binding.blue).forEach { it.setOnSeekBarChangeListener(listener) }
+        })
         binding.hexInput.setText(input)
         binding.hexInput.doAfterTextChanged { text ->
+            if (updatingHex) return@doAfterTextChanged
             input = text.toString()
             ThemeUtils.parseHex(input)?.let {
-                sample = it
-                render()
+                Color.colorToHSV(it, hsv)
+                renderSelection()
             }
             validate()
         }
-        render()
+        renderSelection()
         dialog.setOnShowListener { validate() }
         return dialog
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
-        outState.putInt(COLOR, sample)
+        outState.putFloatArray("hsv", hsv.copyOf())
         outState.putString("input", input)
     }
 }

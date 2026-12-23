@@ -2,61 +2,65 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content">
+
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="20dp">
-        <View
-            android:id="@+id/sample"
+        android:paddingStart="20dp"
+        android:paddingTop="8dp"
+        android:paddingEnd="20dp">
+
+        <com.themarto.chessclock.select_theme.ColorWheelView
+            android:id="@+id/wheel"
             android:layout_width="match_parent"
-            android:layout_height="64dp" />
-        <com.google.android.material.textfield.TextInputLayout
-            android:id="@+id/hexField"
+            android:layout_height="252dp" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:labelFor="@+id/brightness"
+            android:text="@string/theme_brightness" />
+
+        <SeekBar
+            android:id="@+id/brightness"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:maxHeight="12dp"
+            android:max="255"
+            android:saveEnabled="false"
+            android:splitTrack="false" />
+
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:hint="@string/theme_hex"
-            app:errorEnabled="true">
-            <com.google.android.material.textfield.TextInputEditText
-                android:id="@+id/hexInput"
-                android:layout_width="match_parent"
+            android:orientation="horizontal">
+
+            <View
+                android:id="@+id/sample"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:layout_marginTop="8dp"
+                android:layout_marginEnd="14dp" />
+
+            <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/hexField"
+                style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:inputType="textCapCharacters|textNoSuggestions"
-                android:singleLine="true"
-                android:saveEnabled="false" />
-        </com.google.android.material.textfield.TextInputLayout>
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:labelFor="@+id/red"
-            android:text="@string/theme_r" />
-        <SeekBar
-            android:id="@+id/red"
-            android:layout_width="match_parent"
-            android:layout_height="48dp"
-            android:max="255"
-            android:saveEnabled="false" />
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:labelFor="@+id/green"
-            android:text="@string/theme_g" />
-        <SeekBar
-            android:id="@+id/green"
-            android:layout_width="match_parent"
-            android:layout_height="48dp"
-            android:max="255"
-            android:saveEnabled="false" />
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:labelFor="@+id/blue"
-            android:text="@string/theme_b" />
-        <SeekBar
-            android:id="@+id/blue"
-            android:layout_width="match_parent"
-            android:layout_height="48dp"
-            android:max="255"
-            android:saveEnabled="false" />
+                android:layout_weight="1"
+                android:hint="@string/theme_hex"
+                app:errorEnabled="true">
+
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/hexInput"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:inputType="textCapCharacters|textNoSuggestions"
+                    android:singleLine="true"
+                    android:saveEnabled="false" />
+            </com.google.android.material.textfield.TextInputLayout>
+        </LinearLayout>
     </LinearLayout>
 </ScrollView>

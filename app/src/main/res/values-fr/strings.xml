@@ -123,8 +123,11 @@
     <string name="theme_apply">Appliquer</string>
     <string name="theme_invalid">Saisissez six chiffres hexadécimaux, par exemple #0060A8</string>
     <string name="theme_hex">Couleur hexadécimale</string>
-    <string name="theme_r">Rouge</string>
-    <string name="theme_g">Vert</string>
-    <string name="theme_b">Bleu</string>
+    <string name="theme_wheel">Cercle chromatique</string>
+    <string name="theme_brightness">Luminosité</string>
+    <string name="theme_next_hue">Teinte suivante</string>
+    <string name="theme_more_saturation">Augmenter la saturation</string>
+    <string name="theme_less_saturation">Réduire la saturation</string>
+    <string name="theme_wheel_state">Teinte %1$d°, saturation %2$d %%</string>
     <string name="theme_choose">Choisir une couleur personnalisée pour %1$s</string>
 </resources>

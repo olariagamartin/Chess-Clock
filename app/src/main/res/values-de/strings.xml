@@ -123,8 +123,11 @@
     <string name="theme_apply">Übernehmen</string>
     <string name="theme_invalid">Sechs Hex-Ziffern, z. B. #0060A8</string>
     <string name="theme_hex">Hex-Farbe</string>
-    <string name="theme_r">Rot</string>
-    <string name="theme_g">Grün</string>
-    <string name="theme_b">Blau</string>
+    <string name="theme_wheel">Farbkreis</string>
+    <string name="theme_brightness">Helligkeit</string>
+    <string name="theme_next_hue">Nächster Farbton</string>
+    <string name="theme_more_saturation">Sättigung erhöhen</string>
+    <string name="theme_less_saturation">Sättigung verringern</string>
+    <string name="theme_wheel_state">Farbton %1$d°, Sättigung %2$d%%</string>
     <string name="theme_choose">Eigene Farbe für %1$s wählen</string>
 </resources>

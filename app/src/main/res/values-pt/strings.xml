@@ -123,8 +123,11 @@
     <string name="theme_apply">Aplicar</string>
     <string name="theme_invalid">Use seis dígitos hexadecimais, por exemplo #0060A8</string>
     <string name="theme_hex">Cor hexadecimal</string>
-    <string name="theme_r">Vermelho</string>
-    <string name="theme_g">Verde</string>
-    <string name="theme_b">Azul</string>
+    <string name="theme_wheel">Círculo cromático</string>
+    <string name="theme_brightness">Brilho</string>
+    <string name="theme_next_hue">Próxima matiz</string>
+    <string name="theme_more_saturation">Aumentar saturação</string>
+    <string name="theme_less_saturation">Reduzir saturação</string>
+    <string name="theme_wheel_state">Matiz %1$d°, saturação %2$d%%</string>
     <string name="theme_choose">Escolher uma cor personalizada para %1$s</string>
 </resources>

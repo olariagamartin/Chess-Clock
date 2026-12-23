@@ -122,8 +122,11 @@
     <string name="theme_apply">Apply</string>
     <string name="theme_invalid">Use six hex digits, e.g. #0060A8</string>
     <string name="theme_hex">Hex color</string>
-    <string name="theme_r">Red</string>
-    <string name="theme_g">Green</string>
-    <string name="theme_b">Blue</string>
+    <string name="theme_wheel">Color wheel</string>
+    <string name="theme_brightness">Brightness</string>
+    <string name="theme_next_hue">Next hue</string>
+    <string name="theme_more_saturation">Increase saturation</string>
+    <string name="theme_less_saturation">Decrease saturation</string>
+    <string name="theme_wheel_state">Hue %1$d°, saturation %2$d%%</string>
     <string name="theme_choose">Choose a custom color for %1$s</string>
 </resources>
