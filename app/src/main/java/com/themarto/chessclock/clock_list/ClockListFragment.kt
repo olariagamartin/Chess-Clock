@@ -97,6 +97,7 @@ class ClockListFragment : Fragment() {
             val palette = state.active.palette
             binding.addClock.backgroundTintList = ColorStateList.valueOf(palette.top)
             binding.addClock.imageTintList = ColorStateList.valueOf(palette.topText)
+            adapter.palette = palette
         }
         return binding.root
     }

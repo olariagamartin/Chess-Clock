@@ -224,4 +224,23 @@ class ThemeFlowTest {
             with(it.palette) { "${ThemeUtils.hex(top)} ${ThemeUtils.hex(bottom)}".replace("#", "") }
         })
     }
+
+    @Test fun runtimeTracksEveryPresetInClockList() {
+        ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+            scenario.tap(R.id.actionGoToSettings)
+            scenario.awaitView(R.id.clock_list)
+            scenario.onActivity { activity ->
+                val model = androidx.lifecycle.ViewModelProvider(activity)[ThemesViewModel::class.java]
+                val recyclerView = activity.findViewById<androidx.recyclerview.widget.RecyclerView>(R.id.clock_list)
+                val cardView = recyclerView.getChildAt(0).findViewById<com.google.android.material.card.MaterialCardView>(R.id.card_view)
+                val fab = activity.findViewById<com.google.android.material.floatingactionbutton.FloatingActionButton>(R.id.addClock)
+                for (theme in ThemeUtils.catalog(activity).reversed()) {
+                    model.select(theme.key)
+                    val palette = theme.palette
+                    assertEquals(palette.top, cardView.cardBackgroundColor.defaultColor)
+                    assertEquals(palette.top, fab.backgroundTintList?.defaultColor)
+                }
+            }
+        }
+    }
 }

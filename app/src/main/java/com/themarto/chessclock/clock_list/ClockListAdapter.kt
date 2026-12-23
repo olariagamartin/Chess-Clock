@@ -11,6 +11,7 @@ import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.card.MaterialCardView
 import com.themarto.chessclock.R
 import com.themarto.chessclock.database.ChessClock
+import com.themarto.chessclock.select_theme.models.Palette
 import com.themarto.chessclock.utils.ChessUtils
 import com.themarto.chessclock.utils.ChessUtils.Companion.BLITZ
 import com.themarto.chessclock.utils.ChessUtils.Companion.BULLET
@@ -21,6 +22,12 @@ class ClockListAdapter(
     var currentClockId: Long,
     private val clockItemListener: ClockItemListener
 ) : RecyclerView.Adapter<ClockListAdapter.ViewHolder>() {
+
+    var palette: Palette? = null
+        set(value) {
+            field = value
+            notifyDataSetChanged()
+        }
 
     var data = listOf<ChessClock>()
         set(value) {
@@ -33,7 +40,7 @@ class ClockListAdapter(
     }
 
     override fun onBindViewHolder(holder: ViewHolder, position: Int) {
-        holder.bind(data[position], currentClockId)
+        holder.bind(data[position], currentClockId, palette)
     }
 
     override fun getItemCount(): Int {
@@ -64,7 +71,7 @@ class ClockListAdapter(
             itemView.setOnCreateContextMenuListener(this)
         }
 
-        fun bind(clock: ChessClock, currentClockId: Long) {
+        fun bind(clock: ChessClock, currentClockId: Long, palette: Palette? = null) {
             this.chessClock = clock
             gameTimes.text = ChessUtils.getTimesText(
                 itemView.resources,
@@ -92,10 +99,12 @@ class ClockListAdapter(
             }
 
             if (currentClockId == clock.id) {
-                cardView.setCardBackgroundColor(itemView.context.getColorFromAttr(R.attr.playerOneColor))
-                clockThumbnail.setColorFilter(itemView.context.getColorFromAttr(R.attr.playerOneTextColor))
-                gameType.setTextColor(itemView.context.getColorFromAttr(R.attr.playerOneTextColor))
-                gameTimes.setTextColor(itemView.context.getColorFromAttr(R.attr.playerOneTextColor))
+                val cardBg = palette?.top ?: itemView.context.getColorFromAttr(R.attr.playerOneColor)
+                val textColor = palette?.topText ?: itemView.context.getColorFromAttr(R.attr.playerOneTextColor)
+                cardView.setCardBackgroundColor(cardBg)
+                clockThumbnail.setColorFilter(textColor)
+                gameType.setTextColor(textColor)
+                gameTimes.setTextColor(textColor)
             } else {
                 cardView.setCardBackgroundColor(ContextCompat.getColor(itemView.context, R.color.grey_100))
                 clockThumbnail.setColorFilter(ContextCompat.getColor(itemView.context, R.color.grey_800))
