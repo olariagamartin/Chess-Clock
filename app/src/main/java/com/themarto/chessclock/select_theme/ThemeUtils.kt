@@ -1,5 +1,7 @@
 package com.themarto.chessclock.select_theme
 
+import android.graphics.Color
+import androidx.core.graphics.ColorUtils
 import android.content.Context
 import android.view.ContextThemeWrapper
 import com.themarto.chessclock.R
@@ -7,6 +9,7 @@ import com.themarto.chessclock.SettingsFragment
 import com.themarto.chessclock.select_theme.models.*
 
 object ThemeUtils {
+    const val CUSTOM_KEY = "chess_clock_custom_theme_id"
     const val SELECTED_THEME_KEY = "chess_clock_selected_theme"
 
     private val presets = listOf(
@@ -38,8 +41,15 @@ object ThemeUtils {
         } finally {
             colors.recycle()
         }
-        Theme(ThemeKey.Preset(index + 1), name, palette)
+        Theme(ThemeKey.Preset(index + 1), palette, name)
     }
+
+    private fun foreground(background: Int) =
+        if (ColorUtils.calculateContrast(Color.BLACK, background) >=
+            ColorUtils.calculateContrast(Color.WHITE, background)) Color.BLACK else Color.WHITE
+
+    fun customPalette(top: Int, bottom: Int) =
+        Palette(top, foreground(top), bottom, foreground(bottom))
 
     fun hex(color: Int) = "#%06X".format(color and 0xFFFFFF)
 }

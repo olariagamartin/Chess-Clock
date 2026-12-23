@@ -101,4 +101,17 @@
     <string name="theme_two">Spieler 2</string>
     <string name="theme_pair">%1$s  ·  %2$s</string>
     <string name="theme_sample">05:00</string>
+    <string name="theme_customs">Eigene Designs</string>
+    <string name="theme_custom">Eigene</string>
+    <string name="theme_create">Design erstellen</string>
+    <string name="theme_name">Designname</string>
+    <string name="theme_top">Spieler 1 (oben)</string>
+    <string name="theme_bottom">Spieler 2 (unten)</string>
+    <string name="theme_swap">Farben tauschen</string>
+    <string name="theme_moves">Züge: %1$d</string>
+    <string name="theme_color">%1$s, Farbe %2$s</string>
+    <string name="theme_discard_title">Änderungen verwerfen?</string>
+    <string name="theme_discard">Verwerfen</string>
+    <string name="theme_required">Designnamen eingeben</string>
+    <string name="theme_error">Zugriff auf Designs fehlgeschlagen. Erneut versuchen.</string>
 </resources>

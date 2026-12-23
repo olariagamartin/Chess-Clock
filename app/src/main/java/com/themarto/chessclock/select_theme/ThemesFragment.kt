@@ -18,6 +18,18 @@ class ThemesFragment : Fragment(R.layout.fragment_themes) {
         binding.toolbar.setNavigationOnClickListener { findNavController().navigateUp() }
         val adapter = ThemeListAdapter(themes::select)
         binding.list.adapter = adapter
-        themes.state.observe(viewLifecycleOwner) { adapter.show(it) }
+        binding.create.isEnabled = false
+        binding.create.setOnClickListener {
+            findNavController().navigate(ThemesFragmentDirections.actionThemesFragmentToEditThemeFragment())
+        }
+        themes.loadFailed.observe(viewLifecycleOwner) {
+            if (it) com.google.android.material.snackbar.Snackbar.make(
+                view, R.string.theme_error, com.google.android.material.snackbar.Snackbar.LENGTH_LONG
+            ).show()
+        }
+        themes.state.observe(viewLifecycleOwner) {
+            adapter.show(it)
+            binding.create.isEnabled = true
+        }
     }
 }

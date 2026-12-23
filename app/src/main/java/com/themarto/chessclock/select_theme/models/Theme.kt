@@ -1,5 +1,6 @@
 package com.themarto.chessclock.select_theme.models
 
+import android.content.Context
 import androidx.annotation.ColorInt
 import androidx.annotation.StringRes
 
@@ -15,4 +16,7 @@ data class Palette(
     @ColorInt val bottomText: Int
 )
 
-data class Theme(val key: ThemeKey, @StringRes val name: Int, val palette: Palette)
+data class Theme(val key: ThemeKey, val palette: Palette, @StringRes val label: Int = 0,
+                 val customName: String? = null) {
+    fun name(context: Context) = customName ?: context.getString(label)
+}

@@ -37,8 +37,12 @@ class ThemeListAdapter(private val select: (ThemeKey) -> Unit) :
 
     fun show(state: ThemesState) = submitList(buildList {
         add(ThemeItem.Preview(state.active))
+        if (state.custom.isNotEmpty()) {
+            add(ThemeItem.Header(R.string.theme_customs))
+            state.custom.forEach { add(ThemeItem.Row(it, it.key == state.selected)) }
+        }
         add(ThemeItem.Header(R.string.theme_presets))
-        state.themes.forEach { add(ThemeItem.Row(it, it.key == state.selected)) }
+        state.presets.forEach { add(ThemeItem.Row(it, it.key == state.selected)) }
     })
 
     override fun getItemViewType(position: Int) = getItem(position).layout
@@ -59,7 +63,8 @@ class ThemeListAdapter(private val select: (ThemeKey) -> Unit) :
             is ThemeItem.Header -> (binding as ThemeSectionHeaderBinding).root.setText(item.title)
             is ThemeItem.Preview -> with(binding as ThemePreviewBinding) {
                 render(item.theme.palette)
-                activeName.setText(item.theme.name)
+                activeName.text = item.theme.name(context)
+                badge.setText(if (item.theme.key is ThemeKey.Custom) R.string.theme_custom else R.string.theme_preset)
                 badge.background = GradientDrawable().apply {
                     cornerRadius = 100f
                     setColor(ContextCompat.getColor(context, R.color.grey_100))
@@ -67,7 +72,7 @@ class ThemeListAdapter(private val select: (ThemeKey) -> Unit) :
             }
             is ThemeItem.Row -> with(binding as ThemeItemBinding) {
                 val palette = item.theme.palette
-                name.setText(item.theme.name)
+                name.text = item.theme.name(context)
                 colors.text = context.getString(R.string.theme_pair,
                     ThemeUtils.hex(palette.top), ThemeUtils.hex(palette.bottom))
                 swatch.background = SplitSwatch(palette)

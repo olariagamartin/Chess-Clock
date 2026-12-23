@@ -6,8 +6,17 @@
         style="@style/Widget.MaterialComponents.Toolbar.Surface"
     app:navigationIcon="@drawable/ic_arrow_back" app:navigationContentDescription="@string/back_icon_description"
     app:title="@string/select_theme_title" />
-    <androidx.recyclerview.widget.RecyclerView android:id="@+id/list"
+    <FrameLayout
         android:layout_width="match_parent" android:layout_height="match_parent"
-        android:padding="14dp" android:clipToPadding="false"
-    app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager" />
+        >
+        <androidx.recyclerview.widget.RecyclerView android:id="@+id/list"
+            android:layout_width="match_parent" android:layout_height="match_parent"
+            android:paddingStart="14dp" android:paddingEnd="14dp" android:paddingTop="14dp" android:paddingBottom="92dp" android:clipToPadding="false"
+        app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager" />
+        <com.google.android.material.floatingactionbutton.FloatingActionButton android:id="@+id/create"
+            android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:layout_gravity="bottom|end" android:layout_margin="20dp"
+        app:backgroundTint="@color/grey_900" app:tint="@color/white" app:srcCompat="@drawable/ic_add"
+        android:contentDescription="@string/theme_create" />
+    </FrameLayout>
 </LinearLayout>

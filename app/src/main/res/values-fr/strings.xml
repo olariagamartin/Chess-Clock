@@ -101,4 +101,17 @@
     <string name="theme_two">Joueur 2</string>
     <string name="theme_pair">%1$s  ·  %2$s</string>
     <string name="theme_sample">05:00</string>
+    <string name="theme_customs">Thèmes personnalisés</string>
+    <string name="theme_custom">Personnalisé</string>
+    <string name="theme_create">Créer un thème</string>
+    <string name="theme_name">Nom du thème</string>
+    <string name="theme_top">Joueur 1 (haut)</string>
+    <string name="theme_bottom">Joueur 2 (bas)</string>
+    <string name="theme_swap">Inverser les couleurs</string>
+    <string name="theme_moves">Coups : %1$d</string>
+    <string name="theme_color">%1$s, couleur %2$s</string>
+    <string name="theme_discard_title">Abandonner les modifications ?</string>
+    <string name="theme_discard">Abandonner</string>
+    <string name="theme_required">Saisissez un nom de thème</string>
+    <string name="theme_error">Accès aux thèmes impossible. Réessayez.</string>
 </resources>

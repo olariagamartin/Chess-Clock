@@ -75,5 +75,15 @@
     <fragment
         android:id="@+id/themesFragment"
         android:name="com.themarto.chessclock.select_theme.ThemesFragment"
-        tools:layout="@layout/fragment_themes" />
+        tools:layout="@layout/fragment_themes">
+        <action
+            android:id="@+id/action_themesFragment_to_editThemeFragment"
+            app:destination="@id/editThemeFragment" />
+    </fragment>
+    <fragment
+        android:id="@+id/editThemeFragment"
+        android:name="com.themarto.chessclock.select_theme.EditThemeFragment"
+        tools:layout="@layout/fragment_edit_theme">
+        <argument android:name="customThemeId" app:argType="long" android:defaultValue="-1L" />
+    </fragment>
 </navigation>

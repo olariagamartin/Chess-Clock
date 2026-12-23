@@ -100,4 +100,17 @@
     <string name="theme_two">Player 2</string>
     <string name="theme_pair">%1$s  ·  %2$s</string>
     <string name="theme_sample">05:00</string>
+    <string name="theme_customs">Custom themes</string>
+    <string name="theme_custom">Custom</string>
+    <string name="theme_create">Create theme</string>
+    <string name="theme_name">Theme name</string>
+    <string name="theme_top">Player 1 (Top)</string>
+    <string name="theme_bottom">Player 2 (Bottom)</string>
+    <string name="theme_swap">Swap colors</string>
+    <string name="theme_moves">Moves: %1$d</string>
+    <string name="theme_color">%1$s, color %2$s</string>
+    <string name="theme_discard_title">Discard changes?</string>
+    <string name="theme_discard">Discard</string>
+    <string name="theme_required">Enter a theme name</string>
+    <string name="theme_error">Could not access themes. Try again.</string>
 </resources>

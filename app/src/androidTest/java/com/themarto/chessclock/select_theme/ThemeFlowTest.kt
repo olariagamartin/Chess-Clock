@@ -47,7 +47,7 @@ class ThemeFlowTest {
         val prefs = ThemeUtils.preferences(context)
         val previous = prefs.getInt(ThemeUtils.SELECTED_THEME_KEY, 0)
         try {
-            prefs.edit().putInt(ThemeUtils.SELECTED_THEME_KEY, 4).commit()
+            prefs.edit().remove(ThemeUtils.CUSTOM_KEY).putInt(ThemeUtils.SELECTED_THEME_KEY, 4).commit()
             ActivityScenario.launch(MainActivity::class.java).use { scenario ->
                 scenario.openThemes()
                 scenario.awaitView(R.id.activeName, context.getString(R.string.theme_lime))
@@ -64,6 +64,40 @@ class ThemeFlowTest {
             }
         } finally {
             prefs.edit().putInt(ThemeUtils.SELECTED_THEME_KEY, previous).commit()
+        }
+    }
+
+    @Test fun customContrast() {
+        for (color in listOf(-1, android.graphics.Color.BLACK, 0xFF777777.toInt())) {
+            val palette = ThemeUtils.customPalette(color, color)
+            assertTrue(androidx.core.graphics.ColorUtils.calculateContrast(palette.topText, color) >= 4.5)
+            assertEquals(palette.topText, palette.bottomText)
+        }
+    }
+
+    @Test fun createDoesNotSelect() {
+        ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+            scenario.openThemes()
+            scenario.tap(R.id.create)
+            scenario.awaitView(R.id.nameField) {
+                it.findViewById<TextView>(R.id.name).text = "  Tournament Teal  "
+            }
+            fun choose(section: Int) = scenario.awaitView(section) {
+                val choices = it.findViewById<android.view.ViewGroup>(R.id.choices)
+                choices.getChildAt(1).performClick()
+            }
+            choose(R.id.upper)
+            choose(R.id.lower)
+            scenario.tap(R.id.swap)
+            scenario.tap(R.id.swap)
+            scenario.recreate()
+            scenario.awaitView(R.id.name, "  Tournament Teal  ")
+            scenario.tap(R.id.save)
+            scenario.awaitView(R.id.activeName, context.getString(R.string.theme_classic))
+            scenario.awaitView(R.id.name, "Tournament Teal") {
+                assertTrue((it.parent.parent.parent as View).performClick())
+            }
+            scenario.awaitView(R.id.activeName, "Tournament Teal")
         }
     }
 

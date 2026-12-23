@@ -1,0 +1,3 @@
+<ImageButton
+    android:layout_width="48dp" android:layout_height="48dp"
+    xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" android:background="?attr/selectableItemBackgroundBorderless" android:padding="4dp" />

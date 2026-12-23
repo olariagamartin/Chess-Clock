@@ -31,4 +31,7 @@
     <color name="red_orange">#FC2E20</color>
     <color name="black_lean">#010100</color>
     <!-- -->
+    <color name="deep_blue">#0060A8</color>
+    <color name="orange">#FF8C00</color>
+    <color name="teal">#26C6DA</color>
 </resources>
