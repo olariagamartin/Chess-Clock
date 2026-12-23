@@ -1,47 +1,45 @@
 package com.themarto.chessclock.select_theme
 
 import android.content.Context
+import android.view.ContextThemeWrapper
 import com.themarto.chessclock.R
 import com.themarto.chessclock.SettingsFragment
+import com.themarto.chessclock.select_theme.models.*
 
 object ThemeUtils {
-
     const val SELECTED_THEME_KEY = "chess_clock_selected_theme"
 
-    const val THEME_ONE: Int = 1
-    const val THEME_TWO: Int = 2
-    const val THEME_THREE: Int = 3
-    const val THEME_FOUR: Int = 4
-    const val THEME_FIVE: Int = 5
-    const val THEME_SIX: Int = 6
+    private val presets = listOf(
+        R.style.Theme_One to R.string.theme_classic,
+        R.style.Theme_Two to R.string.theme_rose,
+        R.style.Theme_Three to R.string.theme_sky,
+        R.style.Theme_Four to R.string.theme_lime,
+        R.style.Theme_Five to R.string.theme_gold,
+        R.style.Theme_Six to R.string.theme_red
+    )
 
-    fun getSelectedTheme(context: Context): Int {
-        val selectTheme = context.getSharedPreferences(SettingsFragment.PREFERENCES_NAME, Context.MODE_PRIVATE)
-            .getInt(SELECTED_THEME_KEY, 0)
+    fun presetKey(id: Int) = ThemeKey.Preset(if (id in 1..presets.size) id else 1)
 
-        return when (selectTheme) {
-            THEME_SIX -> R.style.Theme_Six
-            THEME_FIVE -> R.style.Theme_Five
-            THEME_FOUR -> R.style.Theme_Four
-            THEME_THREE -> R.style.Theme_Three
-            THEME_TWO -> R.style.Theme_Two
-            else -> R.style.Theme_One
+    fun preferences(context: Context) =
+        context.getSharedPreferences(SettingsFragment.PREFERENCES_NAME, Context.MODE_PRIVATE)
+
+    fun selectedPreset(context: Context) =
+        presetKey(preferences(context).getInt(SELECTED_THEME_KEY, 1))
+
+    fun getSelectedTheme(context: Context) = presets[selectedPreset(context).id - 1].first
+
+    fun catalog(context: Context) = presets.mapIndexed { index, (style, name) ->
+        val attrs = intArrayOf(R.attr.playerOneColor, R.attr.playerOneTextColor,
+            R.attr.playerTwoColor, R.attr.playerTwoTextColor)
+        val colors = ContextThemeWrapper(context, style).obtainStyledAttributes(attrs)
+        val palette = try {
+            Palette(colors.getColor(0, 0), colors.getColor(1, 0),
+                colors.getColor(2, 0), colors.getColor(3, 0))
+        } finally {
+            colors.recycle()
         }
+        Theme(ThemeKey.Preset(index + 1), name, palette)
     }
 
-    fun getTheme(themeId: Int): Int {
-        return when (themeId) {
-            THEME_SIX -> R.style.Theme_Six
-            THEME_FIVE -> R.style.Theme_Five
-            THEME_FOUR -> R.style.Theme_Four
-            THEME_THREE -> R.style.Theme_Three
-            THEME_TWO -> R.style.Theme_Two
-            else -> R.style.Theme_One
-        }
-    }
-
-    fun getSelectedThemeId(context: Context): Int {
-        return context.getSharedPreferences(SettingsFragment.PREFERENCES_NAME, Context.MODE_PRIVATE)
-                .getInt(SELECTED_THEME_KEY, 0)
-    }
+    fun hex(color: Int) = "#%06X".format(color and 0xFFFFFF)
 }

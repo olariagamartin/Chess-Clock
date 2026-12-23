@@ -86,4 +86,18 @@
     <string name="tier_grandmaster_sub">Full tournament patronage</string>
     <string name="tier_grandmaster_price">$10</string>
     <string name="donation_success_toast">Thank you so much for your support!</string>
+
+    <string name="theme_classic">Classic Charcoal</string>
+    <string name="theme_rose">Rose &amp; Cyan</string>
+    <string name="theme_sky">Sky &amp; Peach</string>
+    <string name="theme_lime">Lime &amp; Forest</string>
+    <string name="theme_gold">Gold &amp; Navy</string>
+    <string name="theme_red">Red &amp; Black</string>
+    <string name="theme_presets">Default presets</string>
+    <string name="theme_preset">Preset</string>
+    <string name="theme_active">Active theme</string>
+    <string name="theme_one">Player 1</string>
+    <string name="theme_two">Player 2</string>
+    <string name="theme_pair">%1$s  ·  %2$s</string>
+    <string name="theme_sample">05:00</string>
 </resources>

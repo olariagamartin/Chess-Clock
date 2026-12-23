@@ -87,4 +87,18 @@
     <string name="tier_grandmaster_sub">Patrocinio completo de torneos</string>
     <string name="tier_grandmaster_price">$10</string>
     <string name="donation_success_toast">¡Muchas gracias por tu apoyo!</string>
+
+    <string name="theme_classic">Carbón clásico</string>
+    <string name="theme_rose">Rosa y cian</string>
+    <string name="theme_sky">Celeste y durazno</string>
+    <string name="theme_lime">Lima y bosque</string>
+    <string name="theme_gold">Oro y azul marino</string>
+    <string name="theme_red">Rojo y negro</string>
+    <string name="theme_presets">Temas predeterminados</string>
+    <string name="theme_preset">Predeterminado</string>
+    <string name="theme_active">Tema activo</string>
+    <string name="theme_one">Jugador 1</string>
+    <string name="theme_two">Jugador 2</string>
+    <string name="theme_pair">%1$s  ·  %2$s</string>
+    <string name="theme_sample">05:00</string>
 </resources>

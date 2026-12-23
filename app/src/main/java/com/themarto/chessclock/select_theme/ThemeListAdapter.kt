@@ -1,48 +1,114 @@
 package com.themarto.chessclock.select_theme
 
-import android.content.Context
+import android.graphics.*
+import android.graphics.drawable.Drawable
+import android.graphics.drawable.GradientDrawable
 import android.view.LayoutInflater
-import android.view.View
 import android.view.ViewGroup
-import android.widget.BaseAdapter
-import android.widget.ImageView
 import androidx.core.content.ContextCompat
+import androidx.recyclerview.widget.DiffUtil
+import androidx.recyclerview.widget.ListAdapter
+import androidx.recyclerview.widget.RecyclerView
+import androidx.viewbinding.ViewBinding
 import com.themarto.chessclock.R
-import com.themarto.chessclock.select_theme.models.Theme
+import com.themarto.chessclock.databinding.*
+import com.themarto.chessclock.select_theme.models.*
 
-class ThemeListAdapter (private val context: Context, private val themes: List<Theme>, val onClick: (Int) -> Unit) :
-    BaseAdapter() {
+sealed class ThemeItem(val layout: Int) {
+    data class Preview(val theme: Theme) : ThemeItem(R.layout.theme_preview)
+    data class Header(val title: Int) : ThemeItem(R.layout.theme_section_header)
+    data class Row(val theme: Theme, val selected: Boolean) : ThemeItem(R.layout.theme_item)
+}
 
-    override fun getCount(): Int = themes.size
-
-    override fun getItem(position: Int): Any = themes[position]
-
-    override fun getItemId(position: Int): Long {
-        return position.toLong()
+private object ThemeDiff : DiffUtil.ItemCallback<ThemeItem>() {
+    override fun areItemsTheSame(old: ThemeItem, new: ThemeItem) = when (old) {
+        is ThemeItem.Row -> new is ThemeItem.Row && old.theme.key == new.theme.key
+        is ThemeItem.Header -> old == new
+        is ThemeItem.Preview -> new is ThemeItem.Preview
     }
 
-    override fun getView(position: Int, convertView: View?, parent: ViewGroup?): View {
-        val view = convertView ?: LayoutInflater.from(context).inflate(R.layout.theme_item, parent, false)
+    override fun areContentsTheSame(old: ThemeItem, new: ThemeItem) = old == new
+}
 
-        val colorOne: ImageView = view.findViewById(R.id.color_one)
-        val colorTwo: ImageView = view.findViewById(R.id.color_two)
-        val isSelected: ImageView = view.findViewById(R.id.is_selected)
+class ThemeListAdapter(private val select: (ThemeKey) -> Unit) :
+    ListAdapter<ThemeItem, ThemeListAdapter.Holder>(ThemeDiff) {
 
-        themes[position].let { theme ->
-            colorOne.setColorFilter(ContextCompat.getColor(context, theme.playerOneColor))
-            colorTwo.setColorFilter(ContextCompat.getColor(context, theme.playerTwoColor))
+    class Holder(val binding: ViewBinding) : RecyclerView.ViewHolder(binding.root)
 
-            if (ThemeUtils.getSelectedThemeId(context) == theme.id) {
-                isSelected.visibility = View.VISIBLE
-            } else {
-                isSelected.visibility = View.INVISIBLE
+    fun show(state: ThemesState) = submitList(buildList {
+        add(ThemeItem.Preview(state.active))
+        add(ThemeItem.Header(R.string.theme_presets))
+        state.themes.forEach { add(ThemeItem.Row(it, it.key == state.selected)) }
+    })
+
+    override fun getItemViewType(position: Int) = getItem(position).layout
+
+    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): Holder {
+        val inflater = LayoutInflater.from(parent.context)
+        return Holder(when (viewType) {
+            R.layout.theme_preview -> ThemePreviewBinding.inflate(inflater, parent, false)
+            R.layout.theme_section_header -> ThemeSectionHeaderBinding.inflate(inflater, parent, false)
+            else -> ThemeItemBinding.inflate(inflater, parent, false)
+        })
+    }
+
+    override fun onBindViewHolder(holder: Holder, position: Int) {
+        val binding = holder.binding
+        val context = binding.root.context
+        when (val item = getItem(position)) {
+            is ThemeItem.Header -> (binding as ThemeSectionHeaderBinding).root.setText(item.title)
+            is ThemeItem.Preview -> with(binding as ThemePreviewBinding) {
+                render(item.theme.palette)
+                activeName.setText(item.theme.name)
+                badge.background = GradientDrawable().apply {
+                    cornerRadius = 100f
+                    setColor(ContextCompat.getColor(context, R.color.grey_100))
+                }
             }
-
-            view.setOnClickListener {
-                onClick(theme.id)
+            is ThemeItem.Row -> with(binding as ThemeItemBinding) {
+                val palette = item.theme.palette
+                name.setText(item.theme.name)
+                colors.text = context.getString(R.string.theme_pair,
+                    ThemeUtils.hex(palette.top), ThemeUtils.hex(palette.bottom))
+                swatch.background = SplitSwatch(palette)
+                root.isSelected = item.selected
+                root.setCardBackgroundColor(ContextCompat.getColor(context,
+                    if (item.selected) R.color.grey_800 else R.color.grey_100))
+                val text = ContextCompat.getColor(context,
+                    if (item.selected) R.color.white else R.color.grey_900)
+                name.setTextColor(text)
+                colors.setTextColor(text)
+                root.setOnClickListener { select(item.theme.key) }
             }
         }
-
-        return view
     }
+}
+
+internal fun ThemePreviewBinding.render(palette: Palette) {
+    top.setBackgroundColor(palette.top)
+    bottom.setBackgroundColor(palette.bottom)
+    topTime.setTextColor(palette.topText)
+    topLabel.setTextColor(palette.topText)
+    bottomTime.setTextColor(palette.bottomText)
+    bottomLabel.setTextColor(palette.bottomText)
+}
+
+private class SplitSwatch(private val palette: Palette) : Drawable() {
+    private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+    override fun draw(canvas: Canvas) {
+        val oval = RectF(bounds)
+        oval.inset(1f, 1f)
+        paint.style = Paint.Style.FILL
+        paint.color = palette.top
+        canvas.drawArc(oval, 180f, 180f, true, paint)
+        paint.color = palette.bottom
+        canvas.drawArc(oval, 0f, 180f, true, paint)
+        paint.style = Paint.Style.STROKE
+        paint.color = 0x44000000
+        canvas.drawOval(oval, paint)
+    }
+
+    override fun setAlpha(alpha: Int) { paint.alpha = alpha }
+    override fun setColorFilter(filter: ColorFilter?) { paint.colorFilter = filter }
+    override fun getOpacity() = PixelFormat.TRANSLUCENT
 }

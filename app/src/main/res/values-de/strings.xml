@@ -87,4 +87,18 @@
     <string name="tier_grandmaster_sub">Vollständige Turnierpatenschaft</string>
     <string name="tier_grandmaster_price">$10</string>
     <string name="donation_success_toast">Vielen Dank für deine Unterstützung!</string>
+
+    <string name="theme_classic">Klassisches Anthrazit</string>
+    <string name="theme_rose">Rosa &amp; Cyan</string>
+    <string name="theme_sky">Himmelblau &amp; Pfirsich</string>
+    <string name="theme_lime">Limette &amp; Waldgrün</string>
+    <string name="theme_gold">Gold &amp; Marineblau</string>
+    <string name="theme_red">Rot &amp; Schwarz</string>
+    <string name="theme_presets">Standarddesigns</string>
+    <string name="theme_preset">Standard</string>
+    <string name="theme_active">Aktives Design</string>
+    <string name="theme_one">Spieler 1</string>
+    <string name="theme_two">Spieler 2</string>
+    <string name="theme_pair">%1$s  ·  %2$s</string>
+    <string name="theme_sample">05:00</string>
 </resources>

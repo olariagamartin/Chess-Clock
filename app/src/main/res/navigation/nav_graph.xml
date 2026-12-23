@@ -23,6 +23,9 @@
         android:label="fragment_clock_list"
         tools:layout="@layout/fragment_clock_list" >
         <action
+            android:id="@+id/action_clockListFragment_to_themesFragment"
+            app:destination="@id/themesFragment" />
+        <action
             android:id="@+id/action_clockListFragment_to_createEditClockFragment"
             app:destination="@id/createEditClockFragment"
             app:enterAnim="@anim/slide_in_bottom"
@@ -69,4 +72,8 @@
         android:name="com.themarto.chessclock.donations.DonationsFragment"
         android:label="fragment_donations"
         tools:layout="@layout/fragment_donations" />
+    <fragment
+        android:id="@+id/themesFragment"
+        android:name="com.themarto.chessclock.select_theme.ThemesFragment"
+        tools:layout="@layout/fragment_themes" />
 </navigation>

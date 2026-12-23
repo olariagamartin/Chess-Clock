@@ -16,7 +16,6 @@ import com.google.android.material.snackbar.Snackbar
 import com.themarto.chessclock.R
 import com.themarto.chessclock.SettingsFragment.Companion.PREFERENCES_NAME
 import com.themarto.chessclock.databinding.FragmentClockListBinding
-import com.themarto.chessclock.select_theme.BottomSheetSelectTheme
 import com.themarto.chessclock.utils.ChessUtils.Companion.CURRENT_CLOCK_KEY
 import com.themarto.chessclock.utils.ViewUtils
 
@@ -71,8 +70,7 @@ class ClockListFragment : Fragment() {
                     true
                 }
                 R.id.select_theme -> {
-                    BottomSheetSelectTheme.newInstance()
-                        .show(parentFragmentManager, "select_theme")
+                    findNavController().navigate(ClockListFragmentDirections.actionClockListFragmentToThemesFragment())
                     true
                 }
                 else -> false
@@ -135,8 +133,8 @@ class ClockListFragment : Fragment() {
         dialog.show()
     }
 
-    override fun onDestroy() {
-        super.onDestroy()
+    override fun onDestroyView() {
+        super.onDestroyView()
         _binding = null
     }
 

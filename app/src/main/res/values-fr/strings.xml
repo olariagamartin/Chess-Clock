@@ -87,4 +87,18 @@
     <string name="tier_grandmaster_sub">Parrainage complet de tournoi</string>
     <string name="tier_grandmaster_price">$10</string>
     <string name="donation_success_toast">Merci beaucoup pour votre soutien !</string>
+
+    <string name="theme_classic">Anthracite classique</string>
+    <string name="theme_rose">Rose et cyan</string>
+    <string name="theme_sky">Bleu ciel et pêche</string>
+    <string name="theme_lime">Citron vert et forêt</string>
+    <string name="theme_gold">Or et bleu marine</string>
+    <string name="theme_red">Rouge et noir</string>
+    <string name="theme_presets">Thèmes prédéfinis</string>
+    <string name="theme_preset">Prédéfini</string>
+    <string name="theme_active">Thème actif</string>
+    <string name="theme_one">Joueur 1</string>
+    <string name="theme_two">Joueur 2</string>
+    <string name="theme_pair">%1$s  ·  %2$s</string>
+    <string name="theme_sample">05:00</string>
 </resources>
