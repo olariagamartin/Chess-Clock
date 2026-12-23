@@ -1,5 +1,8 @@
 package com.themarto.chessclock.clock_list
 
+import android.content.res.ColorStateList
+import androidx.fragment.app.activityViewModels
+import com.themarto.chessclock.select_theme.ThemesViewModel
 import android.content.Context
 import android.content.DialogInterface
 import android.content.SharedPreferences
@@ -21,6 +24,7 @@ import com.themarto.chessclock.utils.ViewUtils
 
 class ClockListFragment : Fragment() {
 
+    private val themes by activityViewModels<ThemesViewModel>()
     private var _binding: FragmentClockListBinding? = null
     private val binding get() = _binding!!
     private lateinit var viewModel: ClockListViewModel
@@ -89,6 +93,11 @@ class ClockListFragment : Fragment() {
             WindowInsetsControllerCompat(it, binding.root).isAppearanceLightStatusBars = true
         }
         
+        themes.state.observe(viewLifecycleOwner) { state ->
+            val palette = state.active.palette
+            binding.addClock.backgroundTintList = ColorStateList.valueOf(palette.top)
+            binding.addClock.imageTintList = ColorStateList.valueOf(palette.topText)
+        }
         return binding.root
     }
 

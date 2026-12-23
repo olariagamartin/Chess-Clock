@@ -16,10 +16,7 @@ class ThemesFragment : Fragment(R.layout.fragment_themes) {
         val binding = FragmentThemesBinding.bind(view)
         ViewUtils.handleInsets(view)
         binding.toolbar.setNavigationOnClickListener { findNavController().navigateUp() }
-        val adapter = ThemeListAdapter { key ->
-            themes.select(key)
-            requireActivity().setTheme(ThemeUtils.getSelectedTheme(requireContext()))
-        }
+        val adapter = ThemeListAdapter(themes::select)
         binding.list.adapter = adapter
         themes.state.observe(viewLifecycleOwner) { adapter.show(it) }
     }

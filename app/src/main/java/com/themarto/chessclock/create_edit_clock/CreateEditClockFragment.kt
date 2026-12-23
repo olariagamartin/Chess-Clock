@@ -1,5 +1,8 @@
 package com.themarto.chessclock.create_edit_clock
 
+import android.content.res.ColorStateList
+import androidx.fragment.app.activityViewModels
+import com.themarto.chessclock.select_theme.ThemesViewModel
 import android.os.Bundle
 import androidx.fragment.app.Fragment
 import android.view.LayoutInflater
@@ -15,6 +18,7 @@ import com.themarto.chessclock.utils.ViewUtils
 
 class CreateEditClockFragment : Fragment() {
 
+    private val themes by activityViewModels<ThemesViewModel>()
     private var _binding: FragmentCreateEditClockBinding? = null
     private val binding: FragmentCreateEditClockBinding
         get() = _binding!!
@@ -87,6 +91,13 @@ class CreateEditClockFragment : Fragment() {
 
         ViewUtils.handleInsets(binding.root)
 
+        themes.state.observe(viewLifecycleOwner) { state ->
+            val palette = state.active.palette
+            binding.playerOneTime.backgroundTintList = ColorStateList.valueOf(palette.top)
+            binding.playerOneTime.setTextColor(palette.topText)
+            binding.playerTwoTime.backgroundTintList = ColorStateList.valueOf(palette.bottom)
+            binding.playerTwoTime.setTextColor(palette.bottomText)
+        }
         return binding.root
     }
 
@@ -137,8 +148,8 @@ class CreateEditClockFragment : Fragment() {
         }
     }
 
-    override fun onDestroy() {
-        super.onDestroy()
+    override fun onDestroyView() {
+        super.onDestroyView()
         _binding = null
     }
 

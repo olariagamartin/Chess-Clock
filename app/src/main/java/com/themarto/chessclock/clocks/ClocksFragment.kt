@@ -1,5 +1,8 @@
 package com.themarto.chessclock.clocks
 
+import android.content.res.ColorStateList
+import androidx.fragment.app.activityViewModels
+import com.themarto.chessclock.select_theme.ThemesViewModel
 import android.content.Context
 import android.content.DialogInterface
 import android.media.MediaPlayer
@@ -27,6 +30,7 @@ import com.themarto.chessclock.utils.ViewUtils
 
 class ClocksFragment : Fragment() {
 
+    private val themes by activityViewModels<ThemesViewModel>()
     private var _binding: FragmentClocksBinding? = null
     private val binding get() = _binding!!
     private lateinit var viewModel: ClocksViewModel
@@ -54,6 +58,23 @@ class ClocksFragment : Fragment() {
             WindowInsetsControllerCompat(it, binding.root).isAppearanceLightStatusBars = false
         }
 
+        themes.state.observe(viewLifecycleOwner) { state ->
+            val palette = state.active.palette
+            binding.clock1Container.setBackgroundColor(palette.top)
+            with(binding.clock1) {
+                textViewClock.setTextColor(palette.topText)
+                textViewHint.setTextColor(palette.topText)
+                textMovementsCount.setTextColor(palette.topText)
+                alertTimeIcon.imageTintList = ColorStateList.valueOf(palette.topText)
+            }
+            binding.clock2Container.setBackgroundColor(palette.bottom)
+            with(binding.clock2) {
+                textViewClock.setTextColor(palette.bottomText)
+                textViewHint.setTextColor(palette.bottomText)
+                textMovementsCount.setTextColor(palette.bottomText)
+                alertTimeIcon.imageTintList = ColorStateList.valueOf(palette.bottomText)
+            }
+        }
         return binding.root
     }
 
@@ -320,8 +341,8 @@ class ClocksFragment : Fragment() {
         viewModel.onSettingsNavigated()
     }
 
-    override fun onDestroy() {
-        super.onDestroy()
+    override fun onDestroyView() {
+        super.onDestroyView()
         _binding = null
     }
 

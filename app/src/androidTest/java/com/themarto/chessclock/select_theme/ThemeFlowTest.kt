@@ -69,6 +69,9 @@ class ThemeFlowTest {
 
     @Test fun shippedColors() {
         val themes = ThemeUtils.catalog(InstrumentationRegistry.getInstrumentation().targetContext)
+        val gold = themes[4].palette
+        assertEquals(gold.bottom, gold.topText)
+        assertEquals(gold.top, gold.bottomText)
         assertEquals(listOf("424242 F5F5F5", "E56997 66D2D6", "74BDCB FFA384",
             "5CD85A 08313A", "FAD02C 333652", "FC2E20 010100"), themes.map {
             with(it.palette) { "${ThemeUtils.hex(top)} ${ThemeUtils.hex(bottom)}".replace("#", "") }
